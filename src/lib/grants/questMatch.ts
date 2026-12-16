@@ -5,7 +5,10 @@ import {
 } from "@/lib/grants/mockGrants";
 import { mapDbGrantToMock, type DbGrantRow } from "@/lib/grants/mapDbGrant";
 import type { WalletCardId } from "@/lib/lobby/walletCards";
-import { getSupabaseAnonServerClient } from "@/lib/supabase/server";
+import {
+  getSupabaseAnonServerClient,
+  getSupabaseServiceClient,
+} from "@/lib/supabase/server";
 
 export interface QuestMatchInput {
   category: WalletCardId | null;
@@ -20,7 +23,7 @@ export interface QuestMatchInput {
 async function loadLiveGrants(
   input: QuestMatchInput,
 ): Promise<MockGrant[] | null> {
-  const client = getSupabaseAnonServerClient();
+  const client = getSupabaseServiceClient() ?? getSupabaseAnonServerClient();
   if (!client) return null;
 
   let query = client

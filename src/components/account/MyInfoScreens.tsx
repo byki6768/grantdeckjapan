@@ -75,6 +75,7 @@ export function MyInfoGateScreen() {
 
 export function MyInfoScreen() {
   const { t, lang } = useI18n();
+  const user = useAppStore((s) => s.user);
   const vault = useAppStore((s) => s.vault);
   const setVault = useAppStore((s) => s.setVault);
   const explorationHistory = useAppStore((s) => s.explorationHistory);
@@ -83,6 +84,7 @@ export function MyInfoScreen() {
   const setAlarmPrefs = useAppStore((s) => s.setAlarmPrefs);
   const showToast = useAppStore((s) => s.showToast);
   const [tab, setTab] = useState<"vault" | "history" | "calendar">("vault");
+  const [syncing, setSyncing] = useState(false);
 
   const monthLabel = useMemo(() => {
     return new Intl.DateTimeFormat(lang === "ja" ? "ja" : lang === "ko" ? "ko" : "en", {
@@ -90,6 +92,92 @@ export function MyInfoScreen() {
       year: "numeric",
     }).format(new Date());
   }, [lang]);
+
+  useEffect(() => {
+    const userId = user.id;
+    if (!userId) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await fetch(`/api/vault?userId=${encodeURIComponent(userId)}`);
+        const json = (await res.json()) as {
+          vault?: {
+            founder_bio?: string | null;
+            corporate_info?: { text?: string } | string | null;
+            resume_docs?: Array<{ id: string; name: string; type: string }>;
+            alarm_prefs?: Partial<typeof alarmPrefs>;
+          } | null;
+        };
+        if (cancelled || !json.vault) return;
+        const corporate =
+          typeof json.vault.corporate_info === "string"
+            ? json.vault.corporate_info
+            : (json.vault.corporate_info?.text ?? "");
+        setVault({
+          founderBio: json.vault.founder_bio ?? "",
+          corporateInfo: corporate,
+          resumeDocs: json.vault.resume_docs ?? [],
+        });
+        if (json.vault.alarm_prefs) {
+          setAlarmPrefs(json.vault.alarm_prefs);
+        }
+      } catch {
+        /* keep local vault */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user.id, setVault, setAlarmPrefs]);
+
+  const saveVault = async () => {
+    if (!user.id) return;
+    setSyncing(true);
+    try {
+      const res = await fetch("/api/vault", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId: user.id,
+          founderBio: vault.founderBio,
+          corporateInfo: vault.corporateInfo,
+          resumeDocs: vault.resumeDocs,
+          explorationHistory,
+          calendarSchedules: passportEntries,
+          alarmPrefs,
+        }),
+      });
+      const json = (await res.json()) as { mode?: string };
+      showToast(
+        json.mode === "live" ? t("myInfo.savedCloud") : t("myInfo.syncFailed"),
+      );
+    } catch {
+      showToast(t("myInfo.syncFailed"));
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  const clearVault = async () => {
+    if (!user.id) return;
+    setSyncing(true);
+    try {
+      const res = await fetch("/api/vault", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: user.id }),
+      });
+      const json = (await res.json()) as { mode?: string };
+      setVault({ founderBio: "", corporateInfo: "", resumeDocs: [] });
+      showToast(
+        json.mode === "live" ? t("myInfo.clearedCloud") : t("myInfo.syncFailed"),
+      );
+    } catch {
+      showToast(t("myInfo.syncFailed"));
+    } finally {
+      setSyncing(false);
+    }
+  };
 
   return (
     <section className="space-y-4" data-testid="screen-myInfo">
@@ -164,6 +252,26 @@ export function MyInfoScreen() {
               <li key={doc.id}>• {doc.name}</li>
             ))}
           </ul>
+          <div className="flex flex-wrap gap-2 pt-2">
+            <button
+              type="button"
+              className="min-h-11 flex-1 rounded-full bg-[var(--primary-ink)] px-4 text-sm font-semibold text-white disabled:opacity-60"
+              data-testid="vault-save"
+              disabled={syncing || !user.id}
+              onClick={() => void saveVault()}
+            >
+              {t("myInfo.saveCloud")}
+            </button>
+            <button
+              type="button"
+              className="min-h-11 flex-1 rounded-full border border-[#DC2626]/40 px-4 text-sm font-semibold text-[#DC2626] disabled:opacity-60"
+              data-testid="vault-clear"
+              disabled={syncing || !user.id}
+              onClick={() => void clearVault()}
+            >
+              {t("myInfo.clearCloud")}
+            </button>
+          </div>
         </div>
       ) : null}
 

@@ -6,10 +6,32 @@ import { useAppStore } from "@/store/useAppStore";
 
 export function GrantPassportScreen() {
   const { t, lang } = useI18n();
+  const user = useAppStore((s) => s.user);
   const passportEntries = useAppStore((s) => s.passportEntries);
   const xp = useAppStore((s) => s.xp);
   const level = useAppStore((s) => s.level);
   const togglePassportChecklist = useAppStore((s) => s.togglePassportChecklist);
+  const removePassportEntry = useAppStore((s) => s.removePassportEntry);
+  const showToast = useAppStore((s) => s.showToast);
+
+  const removeEntry = async (grantId: string) => {
+    removePassportEntry(grantId);
+    const isUuid =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+        grantId,
+      );
+    if (!user.id || !isUuid) return;
+    try {
+      await fetch("/api/passport", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: user.id, grantId }),
+      });
+      showToast(t("passport.removed"));
+    } catch {
+      /* local removal already applied */
+    }
+  };
 
   return (
     <section className="space-y-4" data-testid="screen-grantPassport">
@@ -67,6 +89,14 @@ export function GrantPassportScreen() {
                 </li>
               ))}
             </ul>
+            <button
+              type="button"
+              className="mt-3 min-h-11 w-full rounded-full border border-[#DC2626]/30 text-sm font-semibold text-[#DC2626]"
+              data-testid={`passport-remove-${entry.grantId}`}
+              onClick={() => void removeEntry(entry.grantId)}
+            >
+              {t("passport.remove")}
+            </button>
           </details>
         ))
       )}

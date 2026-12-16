@@ -146,7 +146,12 @@
     "corporateInfo": "法人情報",
     "addResume": "履歴書/ピッチ資料メタ追加",
     "docAdded": "資料メタを追加しました",
-    "noSchedules": "チケット切断による予定はまだありません。"
+    "noSchedules": "チケット切断による予定はまだありません。",
+    "saveCloud": "Supabaseに保存",
+    "savedCloud": "保管庫を保存しました",
+    "clearCloud": "Supabaseの保管庫を削除",
+    "clearedCloud": "保管庫を削除しました",
+    "syncFailed": "クラウド同期不可 — 端末に保持"
   },
   "myPage": {
     "loginId": "ログインID",
@@ -162,7 +167,9 @@
     "passwordUpdated": "パスワードを更新しました（モック）"
   },
   "passport": {
-    "empty": "押印チケットはまだありません。まずチケットを切ってください。"
+    "empty": "押印チケットはまだありません。まずチケットを切ってください。",
+    "remove": "パスポートから削除",
+    "removed": "パスポート項目を削除しました"
   },
   "badges": {
     "unlocked": "獲得済み",

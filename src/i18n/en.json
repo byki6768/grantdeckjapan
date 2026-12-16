@@ -146,7 +146,12 @@
     "corporateInfo": "Corporate info",
     "addResume": "Add resume / pitch metadata",
     "docAdded": "Document metadata added",
-    "noSchedules": "No torn-ticket schedules yet."
+    "noSchedules": "No torn-ticket schedules yet.",
+    "saveCloud": "Save to Supabase",
+    "savedCloud": "Vault saved",
+    "clearCloud": "Clear vault in Supabase",
+    "clearedCloud": "Vault cleared",
+    "syncFailed": "Cloud sync unavailable — kept locally"
   },
   "myPage": {
     "loginId": "Login ID",
@@ -162,7 +167,9 @@
     "passwordUpdated": "Password updated (mock)"
   },
   "passport": {
-    "empty": "No stamped tickets yet. Tear a commitment ticket first."
+    "empty": "No stamped tickets yet. Tear a commitment ticket first.",
+    "remove": "Remove from passport",
+    "removed": "Passport entry removed"
   },
   "badges": {
     "unlocked": "Unlocked",

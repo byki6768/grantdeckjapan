@@ -144,6 +144,7 @@ export interface AppState {
   setTokyoAreaCode: (code: string | null) => void;
   setDeckGrants: (grants: MockGrant[]) => void;
   addPassportEntry: (entry: PassportEntry) => void;
+  removePassportEntry: (grantId: string) => void;
   togglePassportChecklist: (grantId: string, itemId: string) => void;
   pushExploration: (item: Omit<ExplorationItem, "id" | "at">) => void;
   setVault: (partial: Partial<VaultState>) => void;
@@ -330,6 +331,13 @@ export const useAppStore = create<AppState>((set, get) => ({
       }
       return { passportEntries: [entry, ...state.passportEntries] };
     }),
+
+  removePassportEntry: (grantId) =>
+    set((state) => ({
+      passportEntries: state.passportEntries.filter(
+        (entry) => entry.grantId !== grantId,
+      ),
+    })),
 
   togglePassportChecklist: (grantId, itemId) =>
     set((state) => ({
