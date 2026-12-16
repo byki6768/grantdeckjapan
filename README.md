@@ -24,18 +24,20 @@ npm run dev
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Client + server | Public anon key |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server / bots / Actions only | **Never** expose to the browser |
 | `GEMINI_API_KEY` | Server (`/api/quest`) | Optional; mock rank fallback if unset |
-| `GEMINI_MODEL` | Server | Default `gemini-2.5-flash` |
+| `GEMINI_MODEL` | Server | Preferred first model (default `gemini-2.5-flash`) |
+| `GEMINI_MODELS` | Server | Comma-separated 5+ models; round-robin start + sequential failover on connection/overload errors |
 | `UNSPLASH_ACCESS_KEY` | Server / harvester | Optional; cache + gradient fallback if unset |
 
 ### Vercel
 
-Production: **https://grantdeck-japan.vercel.app** (project `nfriend02/grantdeck-japan`, region hint `hnd1`).
+Production: **https://grantdeckjapan.vercel.app** (Vercel project `byki6768/grantdeckjapan`, GitHub `byki6768/grantdeckjapan`).
 
-1. Env vars are already set for Production / Preview / Development on the linked project.
-2. Add the Vercel URL to Supabase Auth → Redirect URLs:
+1. Env vars are set for Production / Preview / Development on this project.
+2. Supabase Auth → Redirect URLs:
    - `http://localhost:3000/**`
-   - `https://grantdeck-japan.vercel.app/**`
-3. If Deployment Protection (Vercel Authentication) is on, disable it for a public PWA under Project → Deployment Protection.
+   - `https://grantdeckjapan.vercel.app/**`
+3. Local CLI must be logged in as `byki6768` (`npx vercel whoami`) and linked to `byki6768/grantdeckjapan`.
+4. If Deployment Protection is on, disable it for a public PWA under Project → Deployment Protection.
 
 ### GitHub Actions secrets
 
