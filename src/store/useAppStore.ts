@@ -1,0 +1,378 @@
+"use client";
+
+import { create } from "zustand";
+import type { DeadlineFilter, MockGrant } from "@/lib/grants/mockGrants";
+import {
+  DEFAULT_CARD_ORDER,
+  type WalletCardId,
+} from "@/lib/lobby/walletCards";
+
+export type Lang = "ja" | "en" | "ko";
+export type LayoutMode = "auto" | "portrait" | "landscape" | "desktop";
+
+export type ScreenId =
+  | "intro"
+  | "lobby"
+  | "login"
+  | "signup"
+  | "guestGate"
+  | "eligibilityFlip"
+  | "readinessDial"
+  | "aiLoading"
+  | "swipeDeck"
+  | "grantReport"
+  | "myInfoGate"
+  | "myInfo"
+  | "myPage"
+  | "grantPassport"
+  | "badges"
+  | "systemStatus"
+  | "animationLab";
+
+export type AuthKind = "none" | "guest" | "member";
+
+export interface UserSession {
+  id: string | null;
+  nickname: string | null;
+  authKind: AuthKind;
+  loginIdMasked: string | null;
+  loginIdFull: string | null;
+}
+
+export interface ProfileTraits {
+  entity: "corporation" | "sole";
+  residency: "japan" | "overseas";
+  tenure: "under3" | "over3";
+  scale: "solo" | "team";
+}
+
+export interface PassportEntry {
+  grantId: string;
+  tornAt: string;
+  stampLabel: string;
+  xpAwarded: number;
+  checklist: Array<{ id: string; label: string; done: boolean }>;
+  deadlineAt: string;
+  titleJa: string;
+  titleEn: string;
+  titleKo: string;
+}
+
+export interface ExplorationItem {
+  id: string;
+  label: string;
+  kind: "grant" | "agency" | "company";
+  at: string;
+}
+
+export interface VaultState {
+  founderBio: string;
+  corporateInfo: string;
+  resumeDocs: Array<{ id: string; name: string; type: string }>;
+}
+
+export interface AlarmPrefs {
+  d7: boolean;
+  d3: boolean;
+  d1: boolean;
+  h3: boolean;
+}
+
+export interface ToastState {
+  id: number;
+  message: string;
+}
+
+export interface RewardBoxState {
+  open: boolean;
+  badge: string | null;
+}
+
+export interface AppState {
+  lang: Lang;
+  layoutMode: LayoutMode;
+  screen: ScreenId;
+  soundEnabled: boolean;
+  user: UserSession;
+  xp: number;
+  level: number;
+  badges: string[];
+  savedGrants: string[];
+  reorderCount: number;
+  menuTapCount: number;
+  cardOrder: WalletCardId[];
+  selectedCategory: WalletCardId | null;
+  selectedGrantId: string | null;
+  profileTraits: ProfileTraits;
+  readiness: number;
+  deadlineFilter: DeadlineFilter;
+  nationwide: boolean;
+  tokyoAreaCode: string | null;
+  deckGrants: MockGrant[];
+  passportEntries: PassportEntry[];
+  explorationHistory: ExplorationItem[];
+  vault: VaultState;
+  alarmPrefs: AlarmPrefs;
+  logoutOpen: boolean;
+  memberLockOpen: boolean;
+  gachaOpen: boolean;
+  rewardBox: RewardBoxState;
+  toast: ToastState | null;
+  cycleLang: () => void;
+  setLang: (lang: Lang) => void;
+  setLayoutMode: (mode: LayoutMode) => void;
+  setScreen: (screen: ScreenId) => void;
+  setSoundEnabled: (enabled: boolean) => void;
+  setUser: (user: Partial<UserSession>) => void;
+  clearSession: () => void;
+  setXp: (xp: number) => void;
+  addXp: (amount: number) => void;
+  setLevel: (level: number) => void;
+  addBadge: (badge: string) => void;
+  unlockBadgeWithReward: (badge: string) => void;
+  toggleSavedGrant: (grantId: string) => void;
+  incrementReorderCount: () => void;
+  resetReorderCount: () => void;
+  registerMenuTap: () => void;
+  setCardOrder: (order: WalletCardId[]) => void;
+  setSelectedCategory: (id: WalletCardId | null) => void;
+  setSelectedGrantId: (id: string | null) => void;
+  setProfileTraits: (traits: Partial<ProfileTraits>) => void;
+  setReadiness: (value: number) => void;
+  setDeadlineFilter: (filter: DeadlineFilter) => void;
+  setNationwide: (value: boolean) => void;
+  setTokyoAreaCode: (code: string | null) => void;
+  setDeckGrants: (grants: MockGrant[]) => void;
+  addPassportEntry: (entry: PassportEntry) => void;
+  togglePassportChecklist: (grantId: string, itemId: string) => void;
+  pushExploration: (item: Omit<ExplorationItem, "id" | "at">) => void;
+  setVault: (partial: Partial<VaultState>) => void;
+  setAlarmPrefs: (partial: Partial<AlarmPrefs>) => void;
+  setLogoutOpen: (open: boolean) => void;
+  setMemberLockOpen: (open: boolean) => void;
+  setGachaOpen: (open: boolean) => void;
+  setRewardBox: (box: Partial<RewardBoxState>) => void;
+  showToast: (message: string) => void;
+  clearToast: () => void;
+}
+
+const LANG_CYCLE: Lang[] = ["ja", "en", "ko"];
+
+const initialUser: UserSession = {
+  id: null,
+  nickname: null,
+  authKind: "none",
+  loginIdMasked: null,
+  loginIdFull: null,
+};
+
+const initialTraits: ProfileTraits = {
+  entity: "sole",
+  residency: "japan",
+  tenure: "under3",
+  scale: "solo",
+};
+
+const TRAITS_KEY = "grantdeck.profile_traits";
+
+function loadTraits(): ProfileTraits {
+  if (typeof window === "undefined") return initialTraits;
+  try {
+    const raw = window.localStorage.getItem(TRAITS_KEY);
+    if (!raw) return initialTraits;
+    return { ...initialTraits, ...JSON.parse(raw) };
+  } catch {
+    return initialTraits;
+  }
+}
+
+export const useAppStore = create<AppState>((set, get) => ({
+  lang: "ja",
+  layoutMode: "auto",
+  screen: "intro",
+  soundEnabled: false,
+  user: initialUser,
+  xp: 0,
+  level: 1,
+  badges: [],
+  savedGrants: [],
+  reorderCount: 0,
+  menuTapCount: 0,
+  cardOrder: [...DEFAULT_CARD_ORDER],
+  selectedCategory: null,
+  selectedGrantId: null,
+  profileTraits: initialTraits,
+  readiness: 40,
+  deadlineFilter: "ai",
+  nationwide: true,
+  tokyoAreaCode: null,
+  deckGrants: [],
+  passportEntries: [],
+  explorationHistory: [
+    {
+      id: "exp-jetro",
+      label: "JETRO",
+      kind: "agency",
+      at: new Date(Date.now() - 86400000 * 2).toISOString(),
+    },
+    {
+      id: "exp-meti",
+      label: "METI / ミラサポplus",
+      kind: "agency",
+      at: new Date(Date.now() - 86400000).toISOString(),
+    },
+  ],
+  vault: {
+    founderBio: "",
+    corporateInfo: "",
+    resumeDocs: [],
+  },
+  alarmPrefs: { d7: true, d3: true, d1: true, h3: true },
+  logoutOpen: false,
+  memberLockOpen: false,
+  gachaOpen: false,
+  rewardBox: { open: false, badge: null },
+  toast: null,
+
+  cycleLang: () => {
+    const current = get().lang;
+    const next = LANG_CYCLE[(LANG_CYCLE.indexOf(current) + 1) % LANG_CYCLE.length];
+    set({ lang: next });
+  },
+
+  setLang: (lang) => set({ lang }),
+  setLayoutMode: (layoutMode) => set({ layoutMode }),
+  setScreen: (screen) => set({ screen }),
+  setSoundEnabled: (soundEnabled) => set({ soundEnabled }),
+
+  setUser: (partial) =>
+    set((state) => ({
+      user: { ...state.user, ...partial },
+    })),
+
+  clearSession: () =>
+    set({
+      user: initialUser,
+      savedGrants: [],
+      logoutOpen: false,
+      screen: "login",
+    }),
+
+  setXp: (xp) => set({ xp, level: Math.max(1, Math.floor(xp / 500) + 1) }),
+  addXp: (amount) => {
+    const xp = get().xp + amount;
+    set({ xp, level: Math.max(1, Math.floor(xp / 500) + 1) });
+  },
+  setLevel: (level) => set({ level }),
+
+  addBadge: (badge) =>
+    set((state) =>
+      state.badges.includes(badge)
+        ? state
+        : { badges: [...state.badges, badge] },
+    ),
+
+  unlockBadgeWithReward: (badge) => {
+    const state = get();
+    if (state.badges.includes(badge)) return;
+    set({
+      badges: [...state.badges, badge],
+      rewardBox: { open: true, badge },
+    });
+  },
+
+  toggleSavedGrant: (grantId) =>
+    set((state) => ({
+      savedGrants: state.savedGrants.includes(grantId)
+        ? state.savedGrants.filter((id) => id !== grantId)
+        : [...state.savedGrants, grantId],
+    })),
+
+  incrementReorderCount: () => {
+    const next = get().reorderCount + 1;
+    set({ reorderCount: next });
+    if (next >= 3) get().unlockBadgeWithReward("Neat Organizer");
+  },
+
+  resetReorderCount: () => set({ reorderCount: 0 }),
+
+  registerMenuTap: () => {
+    const next = get().menuTapCount + 1;
+    set({ menuTapCount: next });
+    if (next >= 5) {
+      get().unlockBadgeWithReward("Curious Founder");
+      set({ menuTapCount: 0 });
+    }
+  },
+
+  setCardOrder: (cardOrder) => set({ cardOrder }),
+  setSelectedCategory: (selectedCategory) => set({ selectedCategory }),
+  setSelectedGrantId: (selectedGrantId) => set({ selectedGrantId }),
+
+  setProfileTraits: (partial) => {
+    const next = { ...get().profileTraits, ...partial };
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(TRAITS_KEY, JSON.stringify(next));
+    }
+    set({ profileTraits: next });
+  },
+
+  setReadiness: (readiness) => set({ readiness }),
+  setDeadlineFilter: (deadlineFilter) => set({ deadlineFilter }),
+  setNationwide: (nationwide) => set({ nationwide }),
+  setTokyoAreaCode: (tokyoAreaCode) => set({ tokyoAreaCode }),
+  setDeckGrants: (deckGrants) => set({ deckGrants }),
+
+  addPassportEntry: (entry) =>
+    set((state) => {
+      if (state.passportEntries.some((item) => item.grantId === entry.grantId)) {
+        return state;
+      }
+      return { passportEntries: [entry, ...state.passportEntries] };
+    }),
+
+  togglePassportChecklist: (grantId, itemId) =>
+    set((state) => ({
+      passportEntries: state.passportEntries.map((entry) =>
+        entry.grantId !== grantId
+          ? entry
+          : {
+              ...entry,
+              checklist: entry.checklist.map((item) =>
+                item.id === itemId ? { ...item, done: !item.done } : item,
+              ),
+            },
+      ),
+    })),
+
+  pushExploration: (item) =>
+    set((state) => ({
+      explorationHistory: [
+        {
+          id: crypto.randomUUID(),
+          at: new Date().toISOString(),
+          ...item,
+        },
+        ...state.explorationHistory,
+      ].slice(0, 40),
+    })),
+
+  setVault: (partial) =>
+    set((state) => ({ vault: { ...state.vault, ...partial } })),
+
+  setAlarmPrefs: (partial) =>
+    set((state) => ({ alarmPrefs: { ...state.alarmPrefs, ...partial } })),
+
+  setLogoutOpen: (logoutOpen) => set({ logoutOpen }),
+  setMemberLockOpen: (memberLockOpen) => set({ memberLockOpen }),
+  setGachaOpen: (gachaOpen) => set({ gachaOpen }),
+  setRewardBox: (box) =>
+    set((state) => ({ rewardBox: { ...state.rewardBox, ...box } })),
+
+  showToast: (message) => set({ toast: { id: Date.now(), message } }),
+  clearToast: () => set({ toast: null }),
+}));
+
+export function hydrateProfileTraits() {
+  useAppStore.setState({ profileTraits: loadTraits() });
+}

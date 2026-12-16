@@ -1,0 +1,87 @@
+# GrantDeck Japan
+
+Commercial PWA for Japanese subsidies (`補助金`), grants (`助成金`), contests, and Tokyo municipal programs.
+
+Part of **Japan Quest Hub** — shares Supabase project `pickngojapan` (`tkbgiirndrzozjyhszmg`) with Pick-N-Go Tokyo and DropWallet Japan.
+
+## Stack
+
+Next.js (App Router) · TypeScript · Tailwind CSS · Framer Motion · Zustand · Supabase · Serwist · Gemini 2.5 Flash · Unsplash · Vercel · GitHub Actions
+
+## Setup
+
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+### Required env
+
+| Variable | Where | Notes |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Client + server | Shared hub URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Client + server | Public anon key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server / bots / Actions only | **Never** expose to the browser |
+| `GEMINI_API_KEY` | Server (`/api/quest`) | Optional; mock rank fallback if unset |
+| `GEMINI_MODEL` | Server | Default `gemini-2.5-flash` |
+| `UNSPLASH_ACCESS_KEY` | Server / harvester | Optional; cache + gradient fallback if unset |
+
+### Vercel
+
+Production: **https://grantdeck-japan.vercel.app** (project `nfriend02/grantdeck-japan`, region hint `hnd1`).
+
+1. Env vars are already set for Production / Preview / Development on the linked project.
+2. Add the Vercel URL to Supabase Auth → Redirect URLs:
+   - `http://localhost:3000/**`
+   - `https://grantdeck-japan.vercel.app/**`
+3. If Deployment Protection (Vercel Authentication) is on, disable it for a public PWA under Project → Deployment Protection.
+
+### GitHub Actions secrets
+
+For Unsplash harvesting + grant status polling:
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `UNSPLASH_ACCESS_KEY`
+
+Workflows:
+
+- `.github/workflows/unsplash_harvester.yml` — `0 */2 * * *` (5–8 keywords / run)
+- `.github/workflows/grantdeck_status_poller.yml` — daily seed + ETag/keyword poll
+
+## Scripts
+
+| Script | Purpose |
+| --- | --- |
+| `npm run dev` | Local development |
+| `npm run build` | Production build |
+| `npm run check:i18n` | ja/en/ko key parity |
+| `npm run test:e2e` | Playwright (390×780 / 760×450 / 1160×760) |
+
+## API routes (Step 3)
+
+| Route | Role |
+| --- | --- |
+| `POST /api/quest` | Gemini (+ local) grant match with mock fallback |
+| `GET/POST /api/photo` | Memory → `unsplash_photo_cache` → Unsplash (≤40/hr soft cap) |
+| `POST /api/passport/tear` | Passport upsert + `award_user_xp` RPC |
+| `POST /api/auth/sync-profile` | Upsert `app_users` (`origin_app = 'grantdeck'`) |
+
+## Unsplash compliance
+
+- No Pexels. No image re-hosting — only `images.unsplash.com` hotlinks.
+- Always show `Photo by [Name] on Unsplash` with `utm_source=grantdeck_japan&utm_medium=referral`.
+- If the key is missing or rate-limited, return a gradient placeholder with **zero** console errors.
+
+## Python bots
+
+See `bots/grantdeck-bot/README.md` and `scripts/unsplash_staggered_harvester.py`.
+
+## Shared Supabase guardrails
+
+Never drop or break sibling tables (`events`, `saved_routes`, DropWallet tables). GrantDeck owns `grants`, `grant_revisions`, `user_grant_passports`, `user_my_info_vault`. Filter crawls with `'grantdeck' = ANY(target_apps)` and `target_app = 'grantdeck'`.
+
+## Docs
+
+Planning/design drafts (Korean) live under `docs/`. English agent rules: `AGENTS.md`, `.cursor/rules/grantdeck-standards.mdc`.

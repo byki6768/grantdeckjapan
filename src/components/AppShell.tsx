@@ -1,0 +1,146 @@
+"use client";
+
+import { MyInfoGateScreen, MyInfoScreen } from "@/components/account/MyInfoScreens";
+import { MyPageScreen } from "@/components/account/MyPageScreen";
+import { AuthScreens, GuestGateScreen } from "@/components/auth/AuthScreens";
+import {
+  BadgesScreen,
+  GrantPassportScreen,
+} from "@/components/gamification/PassportBadges";
+import { RewardBoxModal } from "@/components/gamification/RewardBoxModal";
+import { TopHud } from "@/components/hud/TopHud";
+import { FloatingMenu } from "@/components/hud/FloatingMenu";
+import { LogoutModal } from "@/components/hud/LogoutModal";
+import { MemberLockModal } from "@/components/hud/MemberLockModal";
+import { IntroScreen } from "@/components/intro/IntroScreen";
+import { AnimationLab } from "@/components/lab/AnimationLab";
+import { GachaModal } from "@/components/lobby/GachaModal";
+import { LobbyScreen } from "@/components/lobby/LobbyScreen";
+import { AiLoadingScreen } from "@/components/quest/AiLoadingScreen";
+import { EligibilityFlipScreen } from "@/components/quest/EligibilityFlipScreen";
+import { GrantReportScreen } from "@/components/quest/GrantReportScreen";
+import { ReadinessDialScreen } from "@/components/quest/ReadinessDialScreen";
+import { SwipeDeckScreen } from "@/components/quest/SwipeDeckScreen";
+import { PlaceholderScreen } from "@/components/screens/PlaceholderScreen";
+import { SystemStatusScreen } from "@/components/system/SystemStatusScreen";
+import { Toast } from "@/components/ui/Toast";
+import { useI18n } from "@/hooks/useI18n";
+import { useResolvedLayoutMode } from "@/hooks/useResolvedLayoutMode";
+import { DesktopShell } from "@/layouts/desktop/Shell";
+import { MobileLandscapeShell } from "@/layouts/mobile_landscape/Shell";
+import { MobilePortraitShell } from "@/layouts/mobile_portrait/Shell";
+import { WALLET_CARDS } from "@/lib/lobby/walletCards";
+import { useAppStore } from "@/store/useAppStore";
+
+export function AppShell() {
+  const { t } = useI18n();
+  const screen = useAppStore((s) => s.screen);
+  const selectedCategory = useAppStore((s) => s.selectedCategory);
+  const layout = useResolvedLayoutMode();
+
+  if (screen === "intro") {
+    return (
+      <>
+        <IntroScreen />
+        <Toast />
+        <RewardBoxModal />
+      </>
+    );
+  }
+
+  let main;
+  switch (screen) {
+    case "lobby":
+      main = <LobbyScreen layout={layout} />;
+      break;
+    case "login":
+      main = <AuthScreens mode="login" />;
+      break;
+    case "signup":
+      main = <AuthScreens mode="signup" />;
+      break;
+    case "guestGate":
+      main = <GuestGateScreen />;
+      break;
+    case "eligibilityFlip":
+      main = <EligibilityFlipScreen />;
+      break;
+    case "readinessDial":
+      main = <ReadinessDialScreen />;
+      break;
+    case "aiLoading":
+      main = <AiLoadingScreen />;
+      break;
+    case "swipeDeck":
+      main = <SwipeDeckScreen />;
+      break;
+    case "grantReport":
+      main = <GrantReportScreen />;
+      break;
+    case "myInfoGate":
+      main = <MyInfoGateScreen />;
+      break;
+    case "myInfo":
+      main = <MyInfoScreen />;
+      break;
+    case "myPage":
+      main = <MyPageScreen />;
+      break;
+    case "grantPassport":
+      main = <GrantPassportScreen />;
+      break;
+    case "badges":
+      main = <BadgesScreen />;
+      break;
+    case "systemStatus":
+      main = <SystemStatusScreen />;
+      break;
+    case "animationLab":
+      main = <AnimationLab />;
+      break;
+    default:
+      main = <PlaceholderScreen screen={screen} />;
+  }
+
+  const preview = (
+    <div className="text-sm text-[var(--muted-ink)]">
+      <p className="font-semibold text-[var(--primary-ink)]">{t("lobby.title")}</p>
+      <p className="mt-2">
+        {selectedCategory
+          ? t(WALLET_CARDS[selectedCategory].titleKey)
+          : t("lobby.card01")}
+      </p>
+    </div>
+  );
+
+  const sidebar = (
+    <div className="space-y-3 text-sm text-[var(--muted-ink)]">
+      <p className="font-semibold text-[var(--primary-ink)]">{t("app.name")}</p>
+      <p>{t("lobby.subtitle")}</p>
+    </div>
+  );
+
+  let framed = main;
+  if (layout === "desktop") {
+    framed = <DesktopShell sidebar={sidebar}>{main}</DesktopShell>;
+  } else if (layout === "landscape") {
+    framed = (
+      <MobileLandscapeShell preview={preview}>{main}</MobileLandscapeShell>
+    );
+  } else {
+    framed = <MobilePortraitShell>{main}</MobilePortraitShell>;
+  }
+
+  return (
+    <div className="relative min-h-[100dvh]" data-testid="app-shell" data-layout={layout}>
+      <TopHud />
+      {framed}
+      <FloatingMenu />
+      <LogoutModal />
+      <MemberLockModal />
+      <GachaModal />
+      <RewardBoxModal />
+      <Toast />
+    </div>
+  );
+}

@@ -1,0 +1,86 @@
+export interface CachedPhoto {
+  photoId: string;
+  regularUrl: string;
+  smallUrl: string;
+  blurHash: string | null;
+  avgColor: string | null;
+  altText: string | null;
+  photographerName: string;
+  photographerUrl: string;
+  unsplashUrl: string;
+  downloadLocation: string | null;
+  queryKey: string;
+  orientation: string;
+}
+
+type MemoryEntry = { photo: CachedPhoto; expiresAt: number };
+
+const memory = new Map<string, MemoryEntry>();
+const MEMORY_TTL_MS = 15 * 60 * 1000;
+
+let hourWindowStart = Date.now();
+let hourlyRequests = 0;
+const HOURLY_SOFT_CAP = 40;
+
+function memoryKey(query: string, orientation: string) {
+  return `${query.trim().toLowerCase()}::${orientation}`;
+}
+
+export function getMemoryPhoto(query: string, orientation: string) {
+  const key = memoryKey(query, orientation);
+  const hit = memory.get(key);
+  if (!hit) return null;
+  if (hit.expiresAt <= Date.now()) {
+    memory.delete(key);
+    return null;
+  }
+  return hit.photo;
+}
+
+export function setMemoryPhoto(photo: CachedPhoto) {
+  memory.set(memoryKey(photo.queryKey, photo.orientation), {
+    photo,
+    expiresAt: Date.now() + MEMORY_TTL_MS,
+  });
+}
+
+export function canCallUnsplash() {
+  const now = Date.now();
+  if (now - hourWindowStart >= 60 * 60 * 1000) {
+    hourWindowStart = now;
+    hourlyRequests = 0;
+  }
+  return hourlyRequests < HOURLY_SOFT_CAP;
+}
+
+export function recordUnsplashCall() {
+  const now = Date.now();
+  if (now - hourWindowStart >= 60 * 60 * 1000) {
+    hourWindowStart = now;
+    hourlyRequests = 0;
+  }
+  hourlyRequests += 1;
+}
+
+export function unsplashHourlyRemaining() {
+  canCallUnsplash();
+  return Math.max(0, HOURLY_SOFT_CAP - hourlyRequests);
+}
+
+export const FALLBACK_GRADIENTS: Record<
+  string,
+  { gradient: string; icon: string }
+> = {
+  startup: {
+    gradient: "linear-gradient(135deg,#FFF6E8,#ECFDF5)",
+    icon: "briefcase",
+  },
+  office: {
+    gradient: "linear-gradient(135deg,#E2E8F0,#FFF6E8)",
+    icon: "building",
+  },
+  default: {
+    gradient: "linear-gradient(135deg,#FAF7F2,#ECFDF5)",
+    icon: "image",
+  },
+};

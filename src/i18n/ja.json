@@ -1,0 +1,216 @@
+{
+  "app": {
+    "name": "GrantDeck Japan",
+    "tagline": "日本の補助金・助成金を、信頼できる根拠とともに。"
+  },
+  "nav": {
+    "lobby": "ロビー",
+    "myInfo": "マイ情報",
+    "myPage": "マイページ",
+    "grantPassport": "支援パスポート",
+    "badges": "バッジ",
+    "systemStatus": "システム状態",
+    "animationLab": "アニメーションラボ",
+    "logout": "ログアウト",
+    "language": "言語",
+    "layout": "レイアウト",
+    "resetOrder": "カード順をリセット",
+    "savedPocket": "保存"
+  },
+  "intro": {
+    "soundOn": "サウンドオン",
+    "soundOff": "サウンドオフ",
+    "fallbackTitle": "GrantDeck Japan"
+  },
+  "auth": {
+    "login": "ログイン",
+    "signup": "新規登録",
+    "guest": "ゲストとして進む",
+    "emailOrPhone": "メール / 電話ID",
+    "password": "パスワード",
+    "nickname": "ニックネーム",
+    "continueGoogle": "Googleで続行",
+    "guestNotice": "ゲストは72時間後に自動削除されます。",
+    "logoutConfirm": "GrantDeck Japanからログアウトしますか？",
+    "logoutConfirmBody": "セッションをクリアします。保存ポケットはこの端末に残ります。",
+    "returnLobby": "ロビーに戻る",
+    "memberOnlyTitle": "会員限定",
+    "memberOnlyBody": "マイ情報は会員登録後に利用できます。ゲストは開けません。",
+    "goSignup": "新規登録へ",
+    "subtitle": "メール・電話ID・Google・ゲストに対応。",
+    "signIn": "ログイン",
+    "createAccount": "アカウント作成",
+    "or": "または",
+    "togglePassword": "パスワード表示切替",
+    "errorIdentifier": "有効なメールまたは電話IDを入力してください。",
+    "errorPassword": "パスワードは6文字以上必要です。",
+    "errorNickname": "ニックネームは2文字以上必要です。",
+    "welcomeBack": "ようこそ",
+    "guestReady": "ゲストセッション準備完了（72時間）"
+  },
+  "lobby": {
+    "title": "カードウォレット",
+    "subtitle": "支援カテゴリを選ぶか、隠し公募ガチャを回してください。",
+    "resetOrder": "並び順をリセット",
+    "card01": "AI隠し公募ガチャ",
+    "card02": "創業補助金",
+    "card03": "IT / DX / AI導入",
+    "card04": "外国人・海外法人向け",
+    "card05": "東京49地域",
+    "card06": "コンテスト・アクセラレーター",
+    "card07": "雇用・人材助成金",
+    "gachaTitle": "隠し公募ルーレット",
+    "gachaSpinning": "真鍮のマッチを静かに抽選中…",
+    "gachaResult": "マッチしたカテゴリ",
+    "gachaContinue": "資格診断へ進む",
+    "badgeGrantSeeker": "Grant Seeker"
+  },
+  "layout": {
+    "auto": "自動",
+    "portrait": "縦",
+    "landscape": "横",
+    "desktop": "デスクトップ"
+  },
+  "eligibility": {
+    "title": "事業資格プロファイル",
+    "subtitle": "カードをタップして表裏を切り替えてください。",
+    "corporation": "法人",
+    "sole": "個人事業主・創業前",
+    "japan": "日本在住",
+    "overseas": "海外法人・進出準備",
+    "under3": "創業3年未満",
+    "over3": "3年以上",
+    "solo": "1人・小規模",
+    "team": "チーム・中小企業",
+    "saved": "プロファイルを保存しました"
+  },
+  "readiness": {
+    "title": "書類・事業計画の準備度",
+    "subtitle": "準備度に応じて推奨公募の難易度が変わります。",
+    "slider": "準備度",
+    "hintLow": "簡易な助成金・公募を優先します。",
+    "hintMid": "助成金と補助金をバランスよく提案します。",
+    "hintHigh": "大型の競争型補助金を解禁します。",
+    "tokyo": "東京エリア絞り込み",
+    "nationwideOn": "全国",
+    "nationwideOff": "都内エリア",
+    "analyze": "マッチング開始",
+    "filter": {
+      "ai": "AIおすすめ",
+      "d7": "D-7緊急",
+      "month": "今月",
+      "quarter": "3ヶ月以内",
+      "always": "通年・随時"
+    }
+  },
+  "aiLoading": {
+    "title": "公募をマッチング中",
+    "subtitle": "温かい紙の分析を実行しています…",
+    "retry": "再試行"
+  },
+  "swipe": {
+    "title": "スワイプマッチ",
+    "subtitle": "左パス・右保存・詳細はInspect",
+    "subsidy": "補助金 (Subsidy)",
+    "grant": "助成金 (Grant)",
+    "contest": "コンテスト",
+    "foreignerOk": "外国人可",
+    "budgetExhausted": "予算上限リスク",
+    "pass": "パス",
+    "save": "保存",
+    "inspect": "詳細",
+    "passed": "パスしました",
+    "saved": "ポケットに保存",
+    "empty": "条件に合う公募がありません。準備度を調整してください。",
+    "deckComplete": "デッキ完了 — ロビーへ戻ります"
+  },
+  "report": {
+    "evidenceTitle": "ハルシネーション防止・日本語原文根拠",
+    "officialPortal": "公式ポータルを開く",
+    "guideTitle": "逆算3ステップ応募ガイド",
+    "tearTitle": "Tear-to-Start コミットチケット",
+    "tearHint": "はさみを92%以上ドラッグして確定します。",
+    "tearCommit": "チケットを切って確定",
+    "tornDone": "チケット切断完了 — 予定とチェックリストを登録しました。",
+    "tornToast": "確定 +150 XP · Grant Pioneer 解除"
+  },
+  "myInfo": {
+    "gateTitle": "金庫を開くにはパスワード再確認",
+    "gateBody": "マイ情報は毎回パスワード再確認が必要です。",
+    "unlock": "金庫を解除",
+    "passwordMismatch": "パスワードが一致しません。",
+    "tabVault": "保管庫",
+    "tabHistory": "履歴",
+    "tabCalendar": "カレンダー",
+    "founderBio": "創業者プロフィール",
+    "corporateInfo": "法人情報",
+    "addResume": "履歴書/ピッチ資料メタ追加",
+    "docAdded": "資料メタを追加しました",
+    "noSchedules": "チケット切断による予定はまだありません。"
+  },
+  "myPage": {
+    "loginId": "ログインID",
+    "unmaskId": "IDを表示",
+    "maskId": "IDを隠す",
+    "saveNickname": "ニックネーム保存",
+    "nicknameSaved": "ニックネームを更新しました",
+    "changePassword": "パスワード変更",
+    "newPassword": "新しいパスワード",
+    "confirmPassword": "パスワード確認",
+    "updatePassword": "パスワード更新",
+    "passwordInvalid": "パスワードは一致し、6文字以上必要です。",
+    "passwordUpdated": "パスワードを更新しました（モック）"
+  },
+  "passport": {
+    "empty": "押印チケットはまだありません。まずチケットを切ってください。"
+  },
+  "badges": {
+    "unlocked": "獲得済み",
+    "locked": "未獲得"
+  },
+  "status": {
+    "live": "Live Supabase 収集メトリクス",
+    "mock": "モック指標（grantdeck 収集行なし）",
+    "activeGrants": "活性公募数",
+    "budgetExhausted": "予算上限検知",
+    "sources": "GrantDeck 収集ソース",
+    "lastSync": "最終同期",
+    "never": "なし"
+  },
+  "reward": {
+    "title": "報酬解除",
+    "body": "スプリング開封完了。バッジをコレクションに追加しました。"
+  },
+  "lab": {
+    "subtitle": "モーション網羅表の全項目をリプレイします。",
+    "M01": "イントロ動画/フェード",
+    "M02": "言語ピル循環",
+    "M03": "ログアウト確認",
+    "M04": "フローティングメニュー吸着",
+    "M05": "ウォレットカード光沢",
+    "M06": "並び替えスプリング",
+    "M07": "ガチャルーレット",
+    "M08": "認証シェイク",
+    "M09": "資格フリップ",
+    "M10": "リキッドダイアル",
+    "M11": "締切チップ",
+    "M12": "Warm Shimmer",
+    "M13": "スワイプスタンプ",
+    "M14": "保存ポケットバウンス",
+    "M15": "パララックスヘッダー",
+    "M16": "チケット切断+ゴム印",
+    "M17": "Confetti XP",
+    "M18": "マイ情報ゲートシェイク",
+    "M19": "リワードボックス",
+    "M20": "減動フェード"
+  },
+  "common": {
+    "save": "保存",
+    "cancel": "キャンセル",
+    "continue": "続ける",
+    "loading": "読み込み中…",
+    "error": "エラーが発生しました",
+    "close": "閉じる",
+    "level": "Lv"
+  }
+}
