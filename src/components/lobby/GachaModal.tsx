@@ -16,7 +16,7 @@ export function GachaModal() {
   const open = useAppStore((s) => s.gachaOpen);
   const setGachaOpen = useAppStore((s) => s.setGachaOpen);
   const setSelectedCategory = useAppStore((s) => s.setSelectedCategory);
-  const setScreen = useAppStore((s) => s.setScreen);
+  const beginQuestFlow = useAppStore((s) => s.beginQuestFlow);
   const unlockBadgeWithReward = useAppStore((s) => s.unlockBadgeWithReward);
 
   const [progress, setProgress] = useState(0);
@@ -110,7 +110,7 @@ export function GachaModal() {
                   onClick={() => {
                     setSelectedCategory(result);
                     setGachaOpen(false);
-                    setScreen("guestGate");
+                    beginQuestFlow();
                   }}
                 >
                   {t("lobby.gachaContinue")}

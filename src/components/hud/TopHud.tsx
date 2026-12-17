@@ -14,6 +14,7 @@ export function TopHud() {
   const screen = useAppStore((s) => s.screen);
   const xp = useAppStore((s) => s.xp);
   const level = useAppStore((s) => s.level);
+  const nickname = useAppStore((s) => s.user.nickname);
   const savedGrants = useAppStore((s) => s.savedGrants);
   const setLogoutOpen = useAppStore((s) => s.setLogoutOpen);
   const [displayXp, setDisplayXp] = useState(xp);
@@ -57,11 +58,17 @@ export function TopHud() {
       </button>
 
       <div className="min-w-0 flex-1">
-        <div className="mb-1 flex items-center justify-between text-[11px] font-medium text-[var(--muted-ink)]">
-          <span>
+        <div className="mb-1 flex items-center justify-between gap-2 text-[11px] font-medium text-[var(--muted-ink)]">
+          <span className="min-w-0 truncate">
+            {nickname ? (
+              <span className="text-[var(--primary-ink)]" data-testid="hud-nickname">
+                {nickname}
+              </span>
+            ) : null}
+            {nickname ? " · " : null}
             {t("common.level")} {level}
           </span>
-          <span>{displayXp} XP</span>
+          <span className="shrink-0">{displayXp} XP</span>
         </div>
         <div className="h-2 overflow-hidden rounded-full bg-black/5">
           <motion.div

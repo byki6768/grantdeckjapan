@@ -6,6 +6,13 @@ import {
   DEFAULT_CARD_ORDER,
   type WalletCardId,
 } from "@/lib/lobby/walletCards";
+import {
+  clearPersistedSession,
+  isAuthenticated,
+  loadPersistedSession,
+  savePersistedSession,
+  type PersistedSession,
+} from "@/lib/session/persist";
 
 export type Lang = "ja" | "en" | "ko";
 export type LayoutMode = "auto" | "portrait" | "landscape" | "desktop";
@@ -125,6 +132,8 @@ export interface AppState {
   setSoundEnabled: (enabled: boolean) => void;
   setUser: (user: Partial<UserSession>) => void;
   clearSession: () => void;
+  /** Skip guestGate when already guest/member; otherwise open the gate. */
+  beginQuestFlow: () => void;
   setXp: (xp: number) => void;
   addXp: (amount: number) => void;
   setLevel: (level: number) => void;
@@ -176,6 +185,27 @@ const initialTraits: ProfileTraits = {
 
 const TRAITS_KEY = "grantdeck.profile_traits";
 
+const initialExploration: ExplorationItem[] = [
+  {
+    id: "exp-jetro",
+    label: "JETRO",
+    kind: "agency",
+    at: new Date(Date.now() - 86400000 * 2).toISOString(),
+  },
+  {
+    id: "exp-meti",
+    label: "METI / ミラサポplus",
+    kind: "agency",
+    at: new Date(Date.now() - 86400000).toISOString(),
+  },
+];
+
+const initialVault: VaultState = {
+  founderBio: "",
+  corporateInfo: "",
+  resumeDocs: [],
+};
+
 function loadTraits(): ProfileTraits {
   if (typeof window === "undefined") return initialTraits;
   try {
@@ -185,6 +215,22 @@ function loadTraits(): ProfileTraits {
   } catch {
     return initialTraits;
   }
+}
+
+function snapshotSession(state: AppState): PersistedSession {
+  return {
+    user: state.user,
+    xp: state.xp,
+    level: state.level,
+    badges: state.badges,
+    savedGrants: state.savedGrants,
+    passportEntries: state.passportEntries,
+    explorationHistory: state.explorationHistory,
+    vault: state.vault,
+    alarmPrefs: state.alarmPrefs,
+    lang: state.lang,
+    cardOrder: state.cardOrder,
+  };
 }
 
 export const useAppStore = create<AppState>((set, get) => ({
@@ -209,25 +255,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   tokyoAreaCode: null,
   deckGrants: [],
   passportEntries: [],
-  explorationHistory: [
-    {
-      id: "exp-jetro",
-      label: "JETRO",
-      kind: "agency",
-      at: new Date(Date.now() - 86400000 * 2).toISOString(),
-    },
-    {
-      id: "exp-meti",
-      label: "METI / ミラサポplus",
-      kind: "agency",
-      at: new Date(Date.now() - 86400000).toISOString(),
-    },
-  ],
-  vault: {
-    founderBio: "",
-    corporateInfo: "",
-    resumeDocs: [],
-  },
+  explorationHistory: initialExploration,
+  vault: initialVault,
   alarmPrefs: { d7: true, d3: true, d1: true, h3: true },
   logoutOpen: false,
   memberLockOpen: false,
@@ -251,13 +280,35 @@ export const useAppStore = create<AppState>((set, get) => ({
       user: { ...state.user, ...partial },
     })),
 
-  clearSession: () =>
+  clearSession: () => {
+    clearPersistedSession();
     set({
       user: initialUser,
+      xp: 0,
+      level: 1,
+      badges: [],
       savedGrants: [],
+      passportEntries: [],
+      explorationHistory: initialExploration,
+      vault: initialVault,
       logoutOpen: false,
+      memberLockOpen: false,
+      gachaOpen: false,
+      selectedCategory: null,
+      selectedGrantId: null,
+      deckGrants: [],
       screen: "login",
-    }),
+    });
+  },
+
+  beginQuestFlow: () => {
+    const { user } = get();
+    if (isAuthenticated(user.authKind)) {
+      set({ screen: "eligibilityFlip" });
+      return;
+    }
+    set({ screen: "guestGate" });
+  },
 
   setXp: (xp) => set({ xp, level: Math.max(1, Math.floor(xp / 500) + 1) }),
   addXp: (amount) => {
@@ -383,4 +434,38 @@ export const useAppStore = create<AppState>((set, get) => ({
 
 export function hydrateProfileTraits() {
   useAppStore.setState({ profileTraits: loadTraits() });
+}
+
+/** Restore guest/member session from sessionStorage (tab lifetime). */
+export function hydrateAppSession(): boolean {
+  const data = loadPersistedSession();
+  if (!data || !isAuthenticated(data.user.authKind)) return false;
+  useAppStore.setState({
+    user: data.user,
+    xp: data.xp,
+    level: data.level,
+    badges: data.badges,
+    savedGrants: data.savedGrants,
+    passportEntries: data.passportEntries,
+    explorationHistory: data.explorationHistory,
+    vault: data.vault,
+    alarmPrefs: data.alarmPrefs,
+    lang: data.lang,
+    cardOrder: data.cardOrder.length ? data.cardOrder : [...DEFAULT_CARD_ORDER],
+    screen: "lobby",
+    logoutOpen: false,
+    memberLockOpen: false,
+    gachaOpen: false,
+    rewardBox: { open: false, badge: null },
+    toast: null,
+  });
+  return true;
+}
+
+/** Keep nickname / XP / passport / exploration logs alive until logout or tab close. */
+export function bindSessionPersistence(): () => void {
+  return useAppStore.subscribe((state) => {
+    if (!isAuthenticated(state.user.authKind)) return;
+    savePersistedSession(snapshotSession(state));
+  });
 }

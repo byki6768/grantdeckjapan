@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { Eye, EyeOff } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useI18n } from "@/hooks/useI18n";
 import {
   isEmailId,
@@ -12,6 +12,7 @@ import {
   mockOrSupabasePasswordSignIn,
   mockOrSupabaseSignUp,
 } from "@/lib/auth/mockAuth";
+import { isAuthenticated } from "@/lib/session/persist";
 import { useAppStore } from "@/store/useAppStore";
 
 type Mode = "login" | "signup";
@@ -251,9 +252,16 @@ export function GuestGateScreen() {
   const setScreen = useAppStore((s) => s.setScreen);
   const setUser = useAppStore((s) => s.setUser);
   const showToast = useAppStore((s) => s.showToast);
+  const authKind = useAppStore((s) => s.user.authKind);
   const [nickname, setNickname] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [shakeKey, setShakeKey] = useState(0);
+
+  useEffect(() => {
+    if (isAuthenticated(authKind)) {
+      setScreen("eligibilityFlip");
+    }
+  }, [authKind, setScreen]);
 
   const continueGuest = () => {
     if (nickname.trim().length < 2) {
@@ -283,6 +291,10 @@ export function GuestGateScreen() {
     showToast(t("auth.guestReady"));
     setScreen("eligibilityFlip");
   };
+
+  if (isAuthenticated(authKind)) {
+    return null;
+  }
 
   return (
     <section

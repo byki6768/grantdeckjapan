@@ -57,7 +57,7 @@ export function LobbyScreen({ layout }: LobbyScreenProps) {
   const { cardOrder, reorder, resetOrder } = useCardOrder();
   const setGachaOpen = useAppStore((s) => s.setGachaOpen);
   const setSelectedCategory = useAppStore((s) => s.setSelectedCategory);
-  const setScreen = useAppStore((s) => s.setScreen);
+  const beginQuestFlow = useAppStore((s) => s.beginQuestFlow);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
 
   const openCard = (id: WalletCardId) => {
@@ -66,7 +66,7 @@ export function LobbyScreen({ layout }: LobbyScreenProps) {
       return;
     }
     setSelectedCategory(id);
-    setScreen("guestGate");
+    beginQuestFlow();
   };
 
   return (

@@ -22,31 +22,49 @@ import { GrantReportScreen } from "@/components/quest/GrantReportScreen";
 import { ReadinessDialScreen } from "@/components/quest/ReadinessDialScreen";
 import { SwipeDeckScreen } from "@/components/quest/SwipeDeckScreen";
 import { PlaceholderScreen } from "@/components/screens/PlaceholderScreen";
+import { SessionBootstrap } from "@/components/SessionBootstrap";
 import { SystemStatusScreen } from "@/components/system/SystemStatusScreen";
 import { Toast } from "@/components/ui/Toast";
 import { useI18n } from "@/hooks/useI18n";
-import { useResolvedLayoutMode } from "@/hooks/useResolvedLayoutMode";
+import {
+  useResolvedLayoutMode,
+  type ResolvedLayout,
+} from "@/hooks/useResolvedLayoutMode";
 import { DesktopShell } from "@/layouts/desktop/Shell";
 import { MobileLandscapeShell } from "@/layouts/mobile_landscape/Shell";
 import { MobilePortraitShell } from "@/layouts/mobile_portrait/Shell";
 import { WALLET_CARDS } from "@/lib/lobby/walletCards";
-import { useAppStore } from "@/store/useAppStore";
+import { useAppStore, type ScreenId } from "@/store/useAppStore";
 
 export function AppShell() {
-  const { t } = useI18n();
   const screen = useAppStore((s) => s.screen);
-  const selectedCategory = useAppStore((s) => s.selectedCategory);
   const layout = useResolvedLayoutMode();
 
-  if (screen === "intro") {
-    return (
-      <>
-        <IntroScreen />
-        <Toast />
-        <RewardBoxModal />
-      </>
-    );
-  }
+  return (
+    <>
+      <SessionBootstrap />
+      {screen === "intro" ? (
+        <>
+          <IntroScreen />
+          <Toast />
+          <RewardBoxModal />
+        </>
+      ) : (
+        <AppShellMain layout={layout} screen={screen} />
+      )}
+    </>
+  );
+}
+
+function AppShellMain({
+  layout,
+  screen,
+}: {
+  layout: ResolvedLayout;
+  screen: Exclude<ScreenId, "intro">;
+}) {
+  const { t } = useI18n();
+  const selectedCategory = useAppStore((s) => s.selectedCategory);
 
   let main;
   switch (screen) {
