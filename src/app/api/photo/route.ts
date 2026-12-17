@@ -11,6 +11,7 @@ import {
   unsplashHourlyRemaining,
   type CachedPhoto,
 } from "@/lib/unsplash/memoryCache";
+import { UNSPLASH_REMAINING_ABORT } from "@/lib/unsplash/policy";
 
 const bodySchema = z.object({
   query: z.string().min(2).max(120).default("tokyo office architecture"),
@@ -126,7 +127,7 @@ async function fetchUnsplash(query: string, orientation: string) {
     headers: { Authorization: `Client-ID ${accessKey}` },
   });
   const remaining = Number(res.headers.get("x-ratelimit-remaining") ?? "99");
-  if (!res.ok || remaining <= 5) return null;
+  if (!res.ok || remaining <= UNSPLASH_REMAINING_ABORT) return null;
 
   const json = (await res.json()) as {
     results?: Array<{

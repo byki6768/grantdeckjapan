@@ -1,20 +1,18 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useI18n } from "@/hooks/useI18n";
+import {
+  PREFECTURE_LABELS,
+  WAVE1_PREFECTURES,
+  type AreaRow,
+  type PrefectureCode,
+} from "@/lib/areas/types";
 import type { DeadlineFilter } from "@/lib/grants/mockGrants";
 import { useAppStore } from "@/store/useAppStore";
 
 const FILTERS: DeadlineFilter[] = ["ai", "d7", "month", "quarter", "always"];
-
-const TOKYO_AREAS = [
-  { code: "shinjuku", ja: "新宿区", en: "Shinjuku", ko: "신주쿠" },
-  { code: "shibuya", ja: "渋谷区", en: "Shibuya", ko: "시부야" },
-  { code: "minato", ja: "港区", en: "Minato", ko: "미나토" },
-  { code: "chiyoda", ja: "千代田区", en: "Chiyoda", ko: "치요다" },
-  { code: "setagaya", ja: "世田谷区", en: "Setagaya", ko: "세타가야" },
-];
 
 export function ReadinessDialScreen() {
   const { t, lang } = useI18n();
@@ -24,9 +22,36 @@ export function ReadinessDialScreen() {
   const setDeadlineFilter = useAppStore((s) => s.setDeadlineFilter);
   const nationwide = useAppStore((s) => s.nationwide);
   const setNationwide = useAppStore((s) => s.setNationwide);
+  const prefectureCode = useAppStore((s) => s.prefectureCode);
+  const setPrefectureCode = useAppStore((s) => s.setPrefectureCode);
   const tokyoAreaCode = useAppStore((s) => s.tokyoAreaCode);
   const setTokyoAreaCode = useAppStore((s) => s.setTokyoAreaCode);
   const setScreen = useAppStore((s) => s.setScreen);
+
+  const [areas, setAreas] = useState<AreaRow[]>([]);
+
+  useEffect(() => {
+    if (nationwide || !prefectureCode) {
+      setAreas([]);
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await fetch(
+          `/api/areas?prefecture=${encodeURIComponent(prefectureCode)}`,
+        );
+        if (!res.ok) return;
+        const json = (await res.json()) as { areas?: AreaRow[] };
+        if (!cancelled) setAreas(json.areas ?? []);
+      } catch {
+        if (!cancelled) setAreas([]);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [nationwide, prefectureCode]);
 
   const tint =
     readiness < 40
@@ -36,7 +61,20 @@ export function ReadinessDialScreen() {
         : "bg-[#E0F2FE]";
 
   const waveY = useMemo(() => 100 - readiness, [readiness]);
-  const smile = readiness < 40 ? "M28 40 Q40 36 52 40" : readiness < 70 ? "M28 38 Q40 42 52 38" : "M28 36 Q40 48 52 36";
+  const smile =
+    readiness < 40
+      ? "M28 40 Q40 36 52 40"
+      : readiness < 70
+        ? "M28 38 Q40 42 52 38"
+        : "M28 36 Q40 48 52 36";
+
+  const prefLabel = (code: PrefectureCode) => {
+    const labels = PREFECTURE_LABELS[code];
+    return lang === "ja" ? labels.ja : lang === "ko" ? labels.ko : labels.en;
+  };
+
+  const areaLabel = (area: AreaRow) =>
+    lang === "ja" ? area.nameJa : lang === "ko" ? area.nameKo : area.nameEn;
 
   return (
     <section
@@ -74,7 +112,9 @@ export function ReadinessDialScreen() {
               <motion.path
                 d={`M0 ${waveY * 1.4 + 20} Q50 ${waveY * 1.4 - 8} 100 ${waveY * 1.4 + 16} T200 ${waveY * 1.4 + 10} V200 H0 Z`}
                 fill="#14B8A6"
-                animate={{ d: `M0 ${waveY * 1.4 + 20} Q50 ${waveY * 1.4 - 8} 100 ${waveY * 1.4 + 16} T200 ${waveY * 1.4 + 10} V200 H0 Z` }}
+                animate={{
+                  d: `M0 ${waveY * 1.4 + 20} Q50 ${waveY * 1.4 - 8} 100 ${waveY * 1.4 + 16} T200 ${waveY * 1.4 + 10} V200 H0 Z`,
+                }}
               />
             </g>
             <g transform="translate(60 55)">
@@ -143,10 +183,10 @@ export function ReadinessDialScreen() {
         })}
       </div>
 
-      <div className="rounded-2xl bg-white/80 p-3">
+      <div className="rounded-2xl bg-white/80 p-3" data-testid="region-filter">
         <div className="flex items-center justify-between gap-2">
           <p className="text-sm font-semibold text-[var(--primary-ink)]">
-            {t("readiness.tokyo")}
+            {t("readiness.region")}
           </p>
           <button
             type="button"
@@ -154,25 +194,66 @@ export function ReadinessDialScreen() {
             data-testid="nationwide-toggle"
             onClick={() => setNationwide(!nationwide)}
           >
-            {nationwide ? t("readiness.nationwideOn") : t("readiness.nationwideOff")}
+            {nationwide
+              ? t("readiness.nationwideOn")
+              : t("readiness.nationwideOff")}
           </button>
         </div>
+
         {!nationwide ? (
-          <div className="mt-2 flex flex-wrap gap-2">
-            {TOKYO_AREAS.map((area) => (
-              <button
-                key={area.code}
-                type="button"
-                className={`min-h-11 rounded-full px-3 text-xs font-semibold ${
-                  tokyoAreaCode === area.code
-                    ? "bg-[var(--trust-emerald)] text-white"
-                    : "bg-[var(--canvas)] text-[var(--primary-ink)]"
-                }`}
-                onClick={() => setTokyoAreaCode(area.code)}
-              >
-                {lang === "ja" ? area.ja : lang === "ko" ? area.ko : area.en}
-              </button>
-            ))}
+          <div className="mt-3 space-y-3">
+            <div className="flex flex-wrap gap-2" data-testid="prefecture-picker">
+              {WAVE1_PREFECTURES.map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  className={`min-h-11 rounded-full px-3 text-xs font-semibold ${
+                    prefectureCode === code
+                      ? "bg-[var(--trust-emerald)] text-white"
+                      : "bg-[var(--canvas)] text-[var(--primary-ink)]"
+                  }`}
+                  data-testid={`pref-${code}`}
+                  onClick={() => setPrefectureCode(code)}
+                >
+                  {prefLabel(code)}
+                </button>
+              ))}
+            </div>
+
+            {prefectureCode ? (
+              <div className="flex flex-wrap gap-2" data-testid="area-picker">
+                <button
+                  type="button"
+                  className={`min-h-11 rounded-full px-3 text-xs font-semibold ${
+                    tokyoAreaCode === null
+                      ? "bg-[var(--primary-ink)] text-white"
+                      : "bg-[var(--canvas)] text-[var(--primary-ink)]"
+                  }`}
+                  onClick={() => setTokyoAreaCode(null)}
+                >
+                  {t("readiness.anyCity")}
+                </button>
+                {areas.map((area) => (
+                  <button
+                    key={area.code}
+                    type="button"
+                    className={`min-h-11 rounded-full px-3 text-xs font-semibold ${
+                      tokyoAreaCode === area.code
+                        ? "bg-[var(--trust-emerald)] text-white"
+                        : "bg-[var(--canvas)] text-[var(--primary-ink)]"
+                    }`}
+                    data-testid={`area-${area.code}`}
+                    onClick={() => setTokyoAreaCode(area.code)}
+                  >
+                    {areaLabel(area)}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-[var(--muted-ink)]">
+                {t("readiness.pickPrefecture")}
+              </p>
+            )}
           </div>
         ) : null}
       </div>

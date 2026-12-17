@@ -56,7 +56,7 @@
     "card02": "創業補助金",
     "card03": "IT / DX / AI導入",
     "card04": "外国人・海外法人向け",
-    "card05": "東京49地域",
+    "card05": "関東ローカル支援",
     "card06": "コンテスト・アクセラレーター",
     "card07": "雇用・人材助成金",
     "gachaTitle": "隠し公募ルーレット",
@@ -92,8 +92,11 @@
     "hintMid": "助成金と補助金をバランスよく提案します。",
     "hintHigh": "大型の競争型補助金を解禁します。",
     "tokyo": "東京エリア絞り込み",
+    "region": "関東エリア絞り込み",
     "nationwideOn": "全国",
-    "nationwideOff": "都内エリア",
+    "nationwideOff": "関東エリア",
+    "pickPrefecture": "都道府県を選び、必要なら市区を選んでください。",
+    "anyCity": "県・都全域",
     "analyze": "マッチング開始",
     "filter": {
       "ai": "AIおすすめ",
@@ -182,7 +185,10 @@
     "budgetExhausted": "予算上限検知",
     "sources": "GrantDeck 収集ソース",
     "lastSync": "最終同期",
-    "never": "なし"
+    "never": "なし",
+    "byPrefecture": "都道府県別の公開公募",
+    "nextDue": "次回クロール予定ソース",
+    "retention": "30日ローリング保持"
   },
   "reward": {
     "title": "報酬解除",

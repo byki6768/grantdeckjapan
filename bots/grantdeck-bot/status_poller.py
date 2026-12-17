@@ -1,4 +1,7 @@
-"""Daily ETag / keyword poller for grant status changes."""
+"""Daily gentle ETag / keyword poller for grant status changes.
+
+Uses long gaps between requests; never bursts official portals.
+"""
 
 from __future__ import annotations
 
@@ -11,6 +14,7 @@ from dotenv import load_dotenv
 from supabase import create_client
 
 from compliance import can_fetch, polite_headers
+from crawl_policy import MAX_STATUS_GRANTS_PER_RUN, STATUS_GAP_SEC
 
 CLOSED_KEYWORDS = ("公募終了", "受付終了", "募集終了", "申請受付は終了")
 BUDGET_KEYWORDS = ("予算上限", "予算の上限", "予算に達した", "受付を終了する場合があります")
@@ -48,7 +52,8 @@ def main() -> int:
         sb.table("grants")
         .select("id,source_url,status,etag,official_portal_url")
         .in_("status", ["open", "upcoming"])
-        .limit(100)
+        .order("last_checked_at", desc=False)
+        .limit(MAX_STATUS_GRANTS_PER_RUN)
         .execute()
         .data
         or []
@@ -57,6 +62,7 @@ def main() -> int:
     started = time.time()
     checked = 0
     changed = 0
+    polite_gap_sec = max(STATUS_GAP_SEC, 60.0)
 
     with httpx.Client(timeout=20.0, follow_redirects=True) as client:
         for grant in grants:
@@ -80,6 +86,7 @@ def main() -> int:
                         "duration_ms": int((time.time() - started) * 1000),
                     }
                 ).execute()
+                time.sleep(polite_gap_sec)
                 continue
 
             checked += 1
@@ -87,6 +94,7 @@ def main() -> int:
                 sb.table("grants").update({"last_checked_at": utc_now()}).eq(
                     "id", grant["id"]
                 ).execute()
+                time.sleep(polite_gap_sec)
                 continue
 
             body = res.text[:200_000]
@@ -117,6 +125,7 @@ def main() -> int:
                 changed += 1
 
             sb.table("grants").update(patch).eq("id", grant["id"]).execute()
+            time.sleep(polite_gap_sec)
 
     sb.table("crawl_logs").insert(
         {

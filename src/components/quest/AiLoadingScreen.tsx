@@ -13,6 +13,7 @@ export function AiLoadingScreen() {
   const readiness = useAppStore((s) => s.readiness);
   const deadlineFilter = useAppStore((s) => s.deadlineFilter);
   const nationwide = useAppStore((s) => s.nationwide);
+  const prefectureCode = useAppStore((s) => s.prefectureCode);
   const tokyoAreaCode = useAppStore((s) => s.tokyoAreaCode);
   const profileTraits = useAppStore((s) => s.profileTraits);
   const setDeckGrants = useAppStore((s) => s.setDeckGrants);
@@ -38,6 +39,7 @@ export function AiLoadingScreen() {
             readiness,
             deadlineFilter,
             nationwide,
+            prefectureCode,
             tokyoAreaCode,
             foreignerFocus:
               selectedCategory === "foreigner" ||
@@ -87,6 +89,7 @@ export function AiLoadingScreen() {
     readiness,
     deadlineFilter,
     nationwide,
+    prefectureCode,
     tokyoAreaCode,
     profileTraits.residency,
     lang,

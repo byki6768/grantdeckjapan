@@ -28,6 +28,12 @@ alwaysApply: true
 ## Images
 - Unsplash only via cache + `images.unsplash.com`. Never Pexels.
 - Always show "Photo by [Name] on Unsplash" with UTM params.
+- Hard ≤45 Unsplash API calls / rolling hour.
+
+## Crawl / APIs (30-day corpus, not realtime)
+- Never hammer official sites, Gemini, or Unsplash.
+- Same-host ≥60s + jitter; tiny hourly batches.
+- On collection failure: ≤6 retries / UTC day, ≥1 hour apart.
 
 ## HUD / Access
 - Intro: sound default OFF; English `"Skip"`; no Logout.

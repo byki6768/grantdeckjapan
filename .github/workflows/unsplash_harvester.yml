@@ -2,7 +2,7 @@ name: Unsplash staggered harvester
 
 on:
   schedule:
-    # Every 2 hours — spreads 24h+ collection under free-tier 50 req/hr.
+    # Every 2 hours — spreads 24h+ collection under free-tier limits.
     - cron: "0 */2 * * *"
   workflow_dispatch:
 
@@ -15,6 +15,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Restore harvester fail-budget state
+        uses: actions/cache@v4
+        with:
+          path: scripts/.unsplash_harvest_state.json
+          key: unsplash-harvest-state-${{ github.run_id }}
+          restore-keys: |
+            unsplash-harvest-state-
       - name: Install deps
         run: |
           python -m pip install --upgrade pip
@@ -24,4 +31,10 @@ jobs:
           UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          # Hard ≤45/hr; tiny staggered batches; fail ≤6/day ≥1h apart
+          UNSPLASH_HOURLY_HARD_CAP: "45"
+          UNSPLASH_HARVEST_PER_RUN: "6"
+          UNSPLASH_INTER_REQUEST_SEC: "8"
+          GRANTDECK_MAX_FAIL_RETRIES_DAY: "6"
+          GRANTDECK_MIN_FAIL_RETRY_HOURS: "1"
         run: python scripts/unsplash_staggered_harvester.py

@@ -56,7 +56,7 @@
     "card02": "창업 보조금",
     "card03": "IT / DX / AI 도입",
     "card04": "외국인·해외법인",
-    "card05": "도쿄 49개 지역",
+    "card05": "간토 지역 지원",
     "card06": "공모·액셀러레이터",
     "card07": "고용·인재 조성금",
     "gachaTitle": "히든 공고 룰렛",
@@ -92,8 +92,11 @@
     "hintMid": "조성금과 보조금을 균형 있게 제안합니다.",
     "hintHigh": "대형 경쟁형 보조금을 엽니다.",
     "tokyo": "도쿄 지역 필터",
+    "region": "간토 지역 필터",
     "nationwideOn": "전국",
-    "nationwideOff": "도쿄 지역",
+    "nationwideOff": "간토 지역",
+    "pickPrefecture": "도·현을 선택한 뒤 필요하면 시를 고르세요.",
+    "anyCity": "도·현 전체",
     "analyze": "매칭 시작",
     "filter": {
       "ai": "AI 추천",
@@ -182,7 +185,10 @@
     "budgetExhausted": "예산 소진 감지",
     "sources": "GrantDeck 수집 소스",
     "lastSync": "마지막 동기화",
-    "never": "없음"
+    "never": "없음",
+    "byPrefecture": "도·현별 공개 공고",
+    "nextDue": "다음 크롤 예정 소스",
+    "retention": "30일 롤링 보관"
   },
   "reward": {
     "title": "보상 해금",

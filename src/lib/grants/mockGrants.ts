@@ -1,3 +1,4 @@
+import type { PrefectureCode, TopicKey } from "@/lib/areas/types";
 import type { WalletCardId } from "@/lib/lobby/walletCards";
 
 export type GrantKind = "subsidy" | "grant" | "contest";
@@ -21,6 +22,10 @@ export interface MockGrant {
   summaryKo: string;
   eligibilityQuoteJa: string;
   deadlineQuoteJa: string;
+  prefectureCode?: string | null;
+  tokyoAreaCode?: string | null;
+  nationwide?: boolean;
+  topicKeys?: TopicKey[];
 }
 
 function daysFromNow(days: number, hour = 17, minute = 0) {
@@ -126,6 +131,101 @@ export const MOCK_GRANTS: MockGrant[] = [
     summaryKo: "도내 창업자 대상 임대료·설비비 등 조성.",
     eligibilityQuoteJa: "「都内で創業する又は創業後5年未満」",
     deadlineQuoteJa: "「電子申請は締切日17時まで」",
+    prefectureCode: "TOKYO",
+    nationwide: false,
+    topicKeys: ["support", "business", "subsidy"],
+  },
+  {
+    id: "yokohama-startup-support",
+    category: "tokyo_local",
+    kind: "subsidy",
+    titleJa: "横浜市 創業支援・経営相談",
+    titleEn: "Yokohama Startup / Business Support",
+    titleKo: "요코하마시 창업·경영 지원",
+    agencyJa: "横浜市経済局",
+    agencyEn: "City of Yokohama",
+    agencyKo: "요코하마시 경제국",
+    maxAmountJpy: 2_500_000,
+    foreignerEligible: true,
+    deadlineAt: daysFromNow(35, 17, 0),
+    summaryJa: "市内創業・中小企業向けの相談窓口と補助メニュー案内。",
+    summaryEn: "Consultation desks and subsidy menus for Yokohama founders/SMEs.",
+    summaryKo: "시내 창업·중소기업 상담 창구와 보조 메뉴 안내.",
+    eligibilityQuoteJa: "「横浜市内で事業を営む又は営む予定であること」",
+    deadlineQuoteJa: "「各メニューの募集期間を公式ページで確認」",
+    prefectureCode: "KANAGAWA",
+    tokyoAreaCode: "Yokohama-shi",
+    nationwide: false,
+    topicKeys: ["support", "business"],
+  },
+  {
+    id: "kawasaki-investment",
+    category: "tokyo_local",
+    kind: "subsidy",
+    titleJa: "川崎市 企業誘致・投資支援",
+    titleEn: "Kawasaki Investment Attraction Support",
+    titleKo: "가와사키시 기업유치·투자 지원",
+    agencyJa: "川崎市経済労働局",
+    agencyEn: "City of Kawasaki",
+    agencyKo: "가와사키시 경제노동국",
+    maxAmountJpy: 10_000_000,
+    foreignerEligible: true,
+    deadlineAt: daysFromNow(60, 17, 0),
+    summaryJa: "市内立地・投資を検討する企業向けの支援制度案内。",
+    summaryEn: "Support programs for companies considering Kawasaki investment.",
+    summaryKo: "시내 입지·투자를 검토하는 기업용 지원 제도 안내.",
+    eligibilityQuoteJa: "「川崎市内への投資・拠点設置を計画していること」",
+    deadlineQuoteJa: "「通年相談（個別メニューの締切は別途）」",
+    prefectureCode: "KANAGAWA",
+    tokyoAreaCode: "Kawasaki-shi",
+    nationwide: false,
+    topicKeys: ["investment", "business"],
+  },
+  {
+    id: "chiba-hiring-support",
+    category: "employment",
+    kind: "grant",
+    titleJa: "千葉市 雇用・人材確保支援",
+    titleEn: "Chiba City Hiring / Talent Support",
+    titleKo: "치바시 고용·인재 확보 지원",
+    agencyJa: "千葉市経済農政局",
+    agencyEn: "City of Chiba",
+    agencyKo: "치바시 경제농정국",
+    maxAmountJpy: 1_500_000,
+    foreignerEligible: false,
+    deadlineAt: daysFromNow(45, 17, 0),
+    summaryJa: "市内事業者の採用・人材育成を後押しする支援情報。",
+    summaryEn: "Hiring and talent-development support for Chiba businesses.",
+    summaryKo: "시내 사업자의 채용·인재 육성을 돕는 지원 정보.",
+    eligibilityQuoteJa: "「千葉市内に事業所を有すること」",
+    deadlineQuoteJa: "「各助成金の申請期間を公式案内で確認」",
+    prefectureCode: "CHIBA",
+    tokyoAreaCode: "Chiba-shi",
+    nationwide: false,
+    topicKeys: ["hiring", "support"],
+  },
+  {
+    id: "saitama-business-support",
+    category: "tokyo_local",
+    kind: "subsidy",
+    titleJa: "さいたま市 中小企業・創業支援",
+    titleEn: "Saitama City SME / Startup Support",
+    titleKo: "사이타마시 중소기업·창업 지원",
+    agencyJa: "さいたま市経済局",
+    agencyEn: "City of Saitama",
+    agencyKo: "사이타마시 경제국",
+    maxAmountJpy: 3_000_000,
+    foreignerEligible: true,
+    deadlineAt: daysFromNow(28, 17, 0),
+    summaryJa: "市内中小企業・創業者向けの補助・相談メニュー。",
+    summaryEn: "Subsidy and consultation menus for Saitama SMEs and founders.",
+    summaryKo: "시내 중소기업·창업자용 보조·상담 메뉴.",
+    eligibilityQuoteJa: "「さいたま市内で事業を行う中小企業者等」",
+    deadlineQuoteJa: "「募集期間は各事業の募集要項を参照」",
+    prefectureCode: "SAITAMA",
+    tokyoAreaCode: "Saitama-shi",
+    nationwide: false,
+    topicKeys: ["support", "business", "subsidy"],
   },
   {
     id: "employment-training",
@@ -173,12 +273,22 @@ export function filterMockGrants(options: {
   category: WalletCardId | null;
   readiness: number;
   deadlineFilter: DeadlineFilter;
+  prefectureCode?: PrefectureCode | null;
 }): MockGrant[] {
-  const { category, readiness, deadlineFilter } = options;
+  const { category, readiness, deadlineFilter, prefectureCode } = options;
   const now = Date.now();
 
   return MOCK_GRANTS.filter((grant) => {
     if (category && category !== "gacha" && grant.category !== category) {
+      return false;
+    }
+
+    if (
+      prefectureCode &&
+      grant.prefectureCode &&
+      grant.prefectureCode !== prefectureCode &&
+      grant.nationwide !== true
+    ) {
       return false;
     }
 

@@ -26,6 +26,10 @@ const schema = z.object({
     .enum(["ai", "d7", "month", "quarter", "always"])
     .default("ai"),
   nationwide: z.boolean().default(true),
+  prefectureCode: z
+    .enum(["TOKYO", "KANAGAWA", "CHIBA", "SAITAMA"])
+    .nullable()
+    .optional(),
   tokyoAreaCode: z.string().nullable().optional(),
   foreignerFocus: z.boolean().default(false),
   lang: z.enum(["ja", "en", "ko"]).default("ja"),
@@ -58,6 +62,7 @@ export async function POST(request: Request) {
     readiness: parsed.data.readiness,
     deadlineFilter: parsed.data.deadlineFilter,
     nationwide: parsed.data.nationwide,
+    prefectureCode: parsed.data.prefectureCode ?? null,
     tokyoAreaCode: parsed.data.tokyoAreaCode ?? null,
     foreignerFocus:
       parsed.data.foreignerFocus || parsed.data.category === "foreigner",

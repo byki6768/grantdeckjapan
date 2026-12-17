@@ -1,3 +1,4 @@
+import type { TopicKey } from "@/lib/areas/types";
 import type { MockGrant, GrantKind } from "@/lib/grants/mockGrants";
 import type { WalletCardId } from "@/lib/lobby/walletCards";
 
@@ -22,6 +23,10 @@ export interface DbGrantRow {
   deadline_quote_ja: string | null;
   official_portal_url: string | null;
   checklist_template?: unknown;
+  prefecture_code?: string | null;
+  tokyo_area_code?: string | null;
+  nationwide?: boolean | null;
+  topic_keys?: string[] | null;
 }
 
 const CATEGORIES: WalletCardId[] = [
@@ -33,10 +38,21 @@ const CATEGORIES: WalletCardId[] = [
   "employment",
 ];
 
+const TOPIC_SET = new Set<TopicKey>([
+  "support",
+  "investment",
+  "hiring",
+  "business",
+  "subsidy",
+  "contest",
+]);
+
 export function mapDbGrantToMock(row: DbGrantRow): MockGrant {
   const category = CATEGORIES.includes(row.category_key as WalletCardId)
     ? (row.category_key as WalletCardId)
-    : "startup";
+    : row.category_key === "investment" || row.category_key === "business"
+      ? "tokyo_local"
+      : "startup";
 
   const kind: GrantKind =
     row.grant_kind === "contest"
@@ -44,6 +60,10 @@ export function mapDbGrantToMock(row: DbGrantRow): MockGrant {
       : row.grant_kind === "grant"
         ? "grant"
         : "subsidy";
+
+  const topicKeys = (row.topic_keys ?? []).filter((t): t is TopicKey =>
+    TOPIC_SET.has(t as TopicKey),
+  );
 
   return {
     id: row.id,
@@ -66,5 +86,9 @@ export function mapDbGrantToMock(row: DbGrantRow): MockGrant {
     summaryKo: row.summary_ko || row.summary_ja || "",
     eligibilityQuoteJa: row.eligibility_quote_ja || "",
     deadlineQuoteJa: row.deadline_quote_ja || "",
+    prefectureCode: row.prefecture_code ?? null,
+    tokyoAreaCode: row.tokyo_area_code ?? null,
+    nationwide: row.nationwide ?? true,
+    topicKeys,
   };
 }

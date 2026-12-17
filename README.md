@@ -49,8 +49,9 @@ For Unsplash harvesting + grant status polling:
 
 Workflows:
 
-- `.github/workflows/unsplash_harvester.yml` — `0 */2 * * *` (5–8 keywords / run)
-- `.github/workflows/grantdeck_status_poller.yml` — daily seed + ETag/keyword poll
+- `.github/workflows/unsplash_harvester.yml` — `0 */2 * * *` (~6 keywords / run, hard ≤45/hr)
+- `.github/workflows/grantdeck_kanto_ingest.yml` — hourly polite listing ingest (≤1 source, ≥60s host gaps)
+- `.github/workflows/grantdeck_status_poller.yml` — daily seed + ETag/keyword poll (≥60s gaps)
 
 ## Scripts
 
@@ -66,7 +67,7 @@ Workflows:
 | Route | Role |
 | --- | --- |
 | `POST /api/quest` | Gemini (+ local) grant match with mock fallback |
-| `GET/POST /api/photo` | Memory → `unsplash_photo_cache` → Unsplash (≤40/hr soft cap) |
+| `GET/POST /api/photo` | Memory → `unsplash_photo_cache` → Unsplash (hard ≤45/hr) |
 | `POST /api/passport/tear` | Passport upsert + `award_user_xp` RPC |
 | `POST /api/auth/sync-profile` | Upsert `app_users` (`origin_app = 'grantdeck'`) |
 
@@ -74,7 +75,15 @@ Workflows:
 
 - No Pexels. No image re-hosting — only `images.unsplash.com` hotlinks.
 - Always show `Photo by [Name] on Unsplash` with `utm_source=grantdeck_japan&utm_medium=referral`.
+- Hard ceiling: ≤45 Unsplash API calls per rolling hour (app + harvester).
+- Harvester failures: ≤6 retries / UTC day, ≥1 hour apart (30-day corpus, not realtime).
 - If the key is missing or rate-limited, return a gradient placeholder with **zero** console errors.
+
+## Crawl / Gemini politeness
+
+- Official sites: ≥60s + jitter between same-host requests; tiny hourly batches.
+- Collection failures: ≤6 retries / UTC day, ≥1 hour apart (`crawl_policy` + `crawl_sources` fail budget).
+- Gemini quest ranking: sequential model failover with a polite gap (default 2.5s) — never burst.
 
 ## Python bots
 

@@ -56,7 +56,7 @@
     "card02": "Startup Subsidies",
     "card03": "IT / DX / AI Adoption",
     "card04": "Foreigner & Overseas Corp",
-    "card05": "Tokyo 49 Areas",
+    "card05": "Kanto Regional Support",
     "card06": "Contests & Accelerators",
     "card07": "Employment & Training Grants",
     "gachaTitle": "Hidden Grant Roulette",
@@ -92,8 +92,11 @@
     "hintMid": "Balanced mix of grants and subsidies.",
     "hintHigh": "Unlock major competitive subsidies.",
     "tokyo": "Tokyo area filter",
+    "region": "Kanto region filter",
     "nationwideOn": "Nationwide",
-    "nationwideOff": "Tokyo areas",
+    "nationwideOff": "Kanto areas",
+    "pickPrefecture": "Choose a prefecture, then a city if needed.",
+    "anyCity": "Entire prefecture",
     "analyze": "Analyze matches",
     "filter": {
       "ai": "AI Recommended",
@@ -182,7 +185,10 @@
     "budgetExhausted": "Budget-exhausted detections",
     "sources": "GrantDeck crawl sources",
     "lastSync": "Last sync",
-    "never": "Never"
+    "never": "Never",
+    "byPrefecture": "Open grants by prefecture",
+    "nextDue": "Next due crawl sources",
+    "retention": "Rolling 30-day corpus"
   },
   "reward": {
     "title": "Reward unlocked",

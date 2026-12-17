@@ -70,10 +70,10 @@ export const WALLET_CARDS: Record<WalletCardId, WalletCardDef> = {
     id: "tokyo_local",
     order: 5,
     titleKey: "lobby.card05",
-    subtitleJa: "東京49地域",
+    subtitleJa: "関東ローカル",
     gradientFrom: "#4F46E5",
     gradientTo: "#3730A3",
-    seal: "TOKYO 49",
+    seal: "KANTO",
   },
   contest: {
     id: "contest",

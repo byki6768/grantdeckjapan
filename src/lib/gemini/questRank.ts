@@ -9,6 +9,15 @@ import {
   orderedModelsForAttempt,
 } from "@/lib/gemini/models";
 
+/** Polite pause between Gemini failover attempts (ms). Never burst the API. */
+const GEMINI_FAILOVER_GAP_MS = Number(
+  process.env.GEMINI_FAILOVER_GAP_MS ?? "2500",
+);
+
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 export async function rankGrantsWithGemini(
   grants: MockGrant[],
   input: QuestMatchInput,
@@ -18,6 +27,7 @@ export async function rankGrantsWithGemini(
 
   const ai = new GoogleGenAI({ apiKey });
   const models = orderedModelsForAttempt();
+  const gapMs = Math.max(GEMINI_FAILOVER_GAP_MS, 1500);
 
   const catalog = grants.slice(0, 20).map((g) => ({
     id: g.id,
@@ -29,10 +39,14 @@ export async function rankGrantsWithGemini(
     deadlineAt: g.deadlineAt,
     eligibilityQuoteJa: g.eligibilityQuoteJa,
     deadlineQuoteJa: g.deadlineQuoteJa,
+    prefectureCode: g.prefectureCode ?? null,
+    tokyoAreaCode: g.tokyoAreaCode ?? null,
+    topicKeys: g.topicKeys ?? [],
   }));
 
   const prompt = [
-    "You rank Japanese subsidy/grant programs for a founder.",
+    "You rank Japanese subsidy/grant/support/investment/hiring programs for a founder.",
+    "Prefer regional matches when a prefecture or city is specified.",
     "Never invent new grants. Only reorder the provided IDs.",
     "Keep eligibility_quote_ja / deadline_quote_ja untouched (do not rewrite).",
     'Return strict JSON: {"rankedIds":["..."],"checklist":["step1","step2","step3"]}',
@@ -41,12 +55,16 @@ export async function rankGrantsWithGemini(
     `Category: ${input.category ?? "any"}`,
     `Deadline filter: ${input.deadlineFilter}`,
     `Foreigner focus: ${input.foreignerFocus}`,
+    `Nationwide: ${input.nationwide}`,
+    `Prefecture: ${input.prefectureCode ?? "any"}`,
+    `Area code: ${input.tokyoAreaCode ?? "any"}`,
     `Catalog: ${JSON.stringify(catalog)}`,
   ].join("\n");
 
   let lastError: unknown = null;
 
-  for (const model of models) {
+  for (let i = 0; i < models.length; i += 1) {
+    const model = models[i]!;
     try {
       const response = await ai.models.generateContent({
         model,
@@ -60,6 +78,7 @@ export async function rankGrantsWithGemini(
       const text = response.text?.trim();
       if (!text) {
         lastError = new Error(`empty response from ${model}`);
+        if (i < models.length - 1) await sleep(gapMs);
         continue;
       }
 
@@ -84,7 +103,8 @@ export async function rankGrantsWithGemini(
       if (!isRetryableGeminiError(error)) {
         break;
       }
-      // Connection / overload / not-found → try the next model in sequence.
+      // Connection / overload / not-found → wait, then try the next model.
+      if (i < models.length - 1) await sleep(gapMs);
     }
   }
 

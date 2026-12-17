@@ -16,15 +16,16 @@ Stack: Next.js (App Router, TypeScript), Tailwind CSS, Framer Motion, Zustand, L
 
 4. **Three separated layouts** — `src/layouts/mobile_portrait/` (default SSR), `mobile_landscape/`, `desktop/`. Presentation only in layouts; logic in `src/hooks/` and `src/lib/`.
 
-5. **Unsplash only** — no Pexels. Serve via `unsplash_photo_cache` + `images.unsplash.com` hotlinks with photographer attribution + UTM.
+5. **Unsplash only** — no Pexels. Serve via `unsplash_photo_cache` + `images.unsplash.com` hotlinks with photographer attribution + UTM. Hard ≤45 API calls / rolling hour.
+6. **Polite collection** — never hammer official sites or Gemini/Unsplash. Same-host ≥60s + jitter; on failure ≤6 retries / UTC day ≥1h apart. Goal is a 30-day corpus for analysis, not realtime freshness.
 
-6. **HUD / access**
+7. **HUD / access**
    - S00 Intro: sound default OFF; bottom-right `"Skip"` always English; no Logout.
    - Logout top-right on every screen except Intro, Login, Sign-Up.
    - My Info: members only, password re-confirm gate.
    - My Page: registration / ID / password / nickname.
 
-7. **Workflow** — mock-first → localhost → ask GitHub ID/email before any `git commit`.
+8. **Workflow** — mock-first → localhost → ask GitHub ID/email before any `git commit`.
 
 ## Design vibe
 

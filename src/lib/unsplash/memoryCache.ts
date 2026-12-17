@@ -1,3 +1,7 @@
+import {
+  UNSPLASH_HOURLY_HARD_CAP,
+} from "@/lib/unsplash/policy";
+
 export interface CachedPhoto {
   photoId: string;
   regularUrl: string;
@@ -20,10 +24,16 @@ const MEMORY_TTL_MS = 15 * 60 * 1000;
 
 let hourWindowStart = Date.now();
 let hourlyRequests = 0;
-const HOURLY_SOFT_CAP = 40;
 
 function memoryKey(query: string, orientation: string) {
   return `${query.trim().toLowerCase()}::${orientation}`;
+}
+
+function rollHourWindow(now = Date.now()) {
+  if (now - hourWindowStart >= 60 * 60 * 1000) {
+    hourWindowStart = now;
+    hourlyRequests = 0;
+  }
 }
 
 export function getMemoryPhoto(query: string, orientation: string) {
@@ -44,27 +54,20 @@ export function setMemoryPhoto(photo: CachedPhoto) {
   });
 }
 
+/** Hard ceiling: never more than UNSPLASH_HOURLY_HARD_CAP calls / rolling hour. */
 export function canCallUnsplash() {
-  const now = Date.now();
-  if (now - hourWindowStart >= 60 * 60 * 1000) {
-    hourWindowStart = now;
-    hourlyRequests = 0;
-  }
-  return hourlyRequests < HOURLY_SOFT_CAP;
+  rollHourWindow();
+  return hourlyRequests < UNSPLASH_HOURLY_HARD_CAP;
 }
 
 export function recordUnsplashCall() {
-  const now = Date.now();
-  if (now - hourWindowStart >= 60 * 60 * 1000) {
-    hourWindowStart = now;
-    hourlyRequests = 0;
-  }
+  rollHourWindow();
   hourlyRequests += 1;
 }
 
 export function unsplashHourlyRemaining() {
-  canCallUnsplash();
-  return Math.max(0, HOURLY_SOFT_CAP - hourlyRequests);
+  rollHourWindow();
+  return Math.max(0, UNSPLASH_HOURLY_HARD_CAP - hourlyRequests);
 }
 
 export const FALLBACK_GRADIENTS: Record<

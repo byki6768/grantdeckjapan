@@ -50,3 +50,9 @@ next-env.d.ts
 # Catch-all for env files (keep example tracked)
 .env*
 !.env.example
+
+# Local bot / harvester state (fail-budget counters)
+scripts/.unsplash_harvest_state.json
+bots/grantdeck-bot/.venv/
+**/__pycache__/
+*.pyc

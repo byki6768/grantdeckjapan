@@ -2,15 +2,41 @@
 
 Respectful crawl helpers for the shared Japan Quest Hub Supabase project.
 
+**Product goal:** a 30-day rolling corpus for analysis — not realtime freshness.
+Never stress official sites or third-party APIs.
+
+## Politeness policy (hard)
+
+| Rule | Default |
+| --- | --- |
+| Same-host gap | ≥60s + up to 90s jitter (`polite_fetch` / `crawl_policy`) |
+| Ingest batch | ≤1 source / run, ≤4 listing pages, ≤3 new grants |
+| Status poll | ≤12 grants / day, ≥60s between URLs |
+| On failure | ≤6 retries / UTC day, ≥1 hour apart → then wait until next UTC day |
+| Success cadence | ≥24–36h before the same source is due again |
+| Unsplash | Hard ≤45 API calls / rolling hour; harvester ~6 keywords / 2h |
+
 ## Modules
 
 | File | Role |
 | --- | --- |
+| `crawl_policy.py` | Shared delays, batch caps, fail-budget scheduler |
 | `compliance.py` | `robots.txt` gate + polite headers / ETag |
 | `deduplicator.py` | NFKC URL + title keys |
 | `pdf_extractor.py` | PyMuPDF extraction of `応募資格` / `公募期間` / amount sections |
-| `status_poller.py` | Daily status keywords (`公募終了`, `予算上限`, …) → `grant_revisions` + `crawl_logs` |
-| `seed_sources_and_grants.py` | Idempotent seed of GrantDeck `crawl_sources` + reference grants |
+| `polite_fetch.py` | Per-host lock + ≥60s + jitter delay |
+| `listing_ingest.py` | Hourly due-source claim → `grants` + `crawl_logs` |
+| `status_poller.py` | Daily gentle status keywords → `grant_revisions` + `crawl_logs` |
+| `seed_sources_and_grants.py` | National seed sources + reference grants |
+| `seed_kanto_sources.py` | Wave-1 Kanto sources (prefs + Yokohama/Kawasaki/Chiba/Saitama) |
+
+## Scheduling
+
+- **Hourly** `grantdeck_kanto_ingest.yml` — seed Kanto + polite ingest (spread via `next_crawl_at`)
+- **Daily** `grantdeck_status_poller.yml` — seed + status poll with ≥60s gaps
+- **Every 2h** `unsplash_harvester.yml` — staggered Unsplash cache fill (≤45/hr)
+
+`crawl_sources.fail_count_day` / `fail_window_start` enforce the daily fail budget.
 
 ## Local run
 
@@ -21,7 +47,10 @@ python -m venv .venv
 pip install -r requirements.txt
 # Export the same vars as `.env.local` (never commit secrets)
 python seed_sources_and_grants.py
+python seed_kanto_sources.py
+python listing_ingest.py
 python status_poller.py
 ```
 
 Never write sibling tables (`events`, `drops`, …). Always set `crawl_logs.target_app = 'grantdeck'`.
+Filter sources with `'grantdeck' = ANY(target_apps)`.

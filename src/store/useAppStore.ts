@@ -1,6 +1,7 @@
 "use client";
 
 import { create } from "zustand";
+import type { PrefectureCode } from "@/lib/areas/types";
 import type { DeadlineFilter, MockGrant } from "@/lib/grants/mockGrants";
 import {
   DEFAULT_CARD_ORDER,
@@ -114,6 +115,9 @@ export interface AppState {
   readiness: number;
   deadlineFilter: DeadlineFilter;
   nationwide: boolean;
+  /** Wave-1 Kanto prefecture when not nationwide. */
+  prefectureCode: PrefectureCode | null;
+  /** FK into shared hub `tokyo_areas.code` (city/ward). */
   tokyoAreaCode: string | null;
   deckGrants: MockGrant[];
   passportEntries: PassportEntry[];
@@ -150,6 +154,7 @@ export interface AppState {
   setReadiness: (value: number) => void;
   setDeadlineFilter: (filter: DeadlineFilter) => void;
   setNationwide: (value: boolean) => void;
+  setPrefectureCode: (code: PrefectureCode | null) => void;
   setTokyoAreaCode: (code: string | null) => void;
   setDeckGrants: (grants: MockGrant[]) => void;
   addPassportEntry: (entry: PassportEntry) => void;
@@ -252,6 +257,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   readiness: 40,
   deadlineFilter: "ai",
   nationwide: true,
+  prefectureCode: null,
   tokyoAreaCode: null,
   deckGrants: [],
   passportEntries: [],
@@ -371,8 +377,15 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   setReadiness: (readiness) => set({ readiness }),
   setDeadlineFilter: (deadlineFilter) => set({ deadlineFilter }),
-  setNationwide: (nationwide) => set({ nationwide }),
-  setTokyoAreaCode: (tokyoAreaCode) => set({ tokyoAreaCode }),
+  setNationwide: (nationwide) =>
+    set(
+      nationwide
+        ? { nationwide: true, prefectureCode: null, tokyoAreaCode: null }
+        : { nationwide: false },
+    ),
+  setPrefectureCode: (prefectureCode) =>
+    set({ prefectureCode, tokyoAreaCode: null, nationwide: false }),
+  setTokyoAreaCode: (tokyoAreaCode) => set({ tokyoAreaCode, nationwide: false }),
   setDeckGrants: (deckGrants) => set({ deckGrants }),
 
   addPassportEntry: (entry) =>
