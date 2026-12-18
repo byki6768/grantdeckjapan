@@ -32,7 +32,7 @@ alwaysApply: true
 
 ## Crawl / APIs (30-day corpus, not realtime)
 - Never hammer official sites, Gemini, or Unsplash.
-- Same-host ≥60s + jitter; tiny hourly batches.
+- J-Grants ≤10 req/s ceiling applied to all official hosts; operate ≥60s between any requests + same-host jitter; tiny hourly batches.
 - On collection failure: ≤6 retries / UTC day, ≥1 hour apart.
 
 ## HUD / Access

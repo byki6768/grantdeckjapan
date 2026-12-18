@@ -1,6 +1,6 @@
 """Daily gentle ETag / keyword poller for grant status changes.
 
-Uses long gaps between requests; never bursts official portals.
+All official URLs go through PoliteFetcher (≤10/s ceiling + ≥60s same-host).
 """
 
 from __future__ import annotations
@@ -8,11 +8,10 @@ from __future__ import annotations
 import time
 from datetime import datetime, timezone
 
-import httpx
 from supabase import create_client
 
-from compliance import can_fetch, polite_headers
-from crawl_policy import MAX_STATUS_GRANTS_PER_RUN, STATUS_GAP_SEC
+from crawl_policy import MAX_STATUS_GRANTS_PER_RUN, policy_summary
+from polite_fetch import PoliteFetcher
 from supabase_env import missing_supabase_message, supabase_credentials
 
 CLOSED_KEYWORDS = ("公募終了", "受付終了", "募集終了", "申請受付は終了")
@@ -60,70 +59,69 @@ def main() -> int:
     started = time.time()
     checked = 0
     changed = 0
-    polite_gap_sec = max(STATUS_GAP_SEC, 60.0)
+    fetcher = PoliteFetcher()
+    print(f"[status_poller] {policy_summary()}")
 
-    with httpx.Client(timeout=20.0, follow_redirects=True) as client:
-        for grant in grants:
-            target = grant.get("official_portal_url") or grant.get("source_url")
-            if not target or not can_fetch(target):
-                continue
-            headers = polite_headers(grant.get("etag"))
-            try:
-                res = client.get(target, headers=headers)
-            except Exception as exc:  # noqa: BLE001
-                sb.table("crawl_logs").insert(
-                    {
-                        "target_app": "grantdeck",
-                        "status": "FAILED",
-                        "error_message": str(exc)[:400],
-                        "started_at": utc_now(),
-                        "finished_at": utc_now(),
-                        "fetched_count": 0,
-                        "inserted_count": 0,
-                        "merged_count": 0,
-                        "duration_ms": int((time.time() - started) * 1000),
-                    }
-                ).execute()
-                time.sleep(polite_gap_sec)
-                continue
+    for grant in grants:
+        target = grant.get("official_portal_url") or grant.get("source_url")
+        if not target:
+            continue
 
-            checked += 1
-            if res.status_code == 304:
-                sb.table("grants").update({"last_checked_at": utc_now()}).eq(
-                    "id", grant["id"]
-                ).execute()
-                time.sleep(polite_gap_sec)
-                continue
+        result = fetcher.fetch(target, etag=grant.get("etag"))
+        if result.reason == "robots_disallow" or result.skipped and result.failed:
+            continue
+        if result.status_code == 0:
+            sb.table("crawl_logs").insert(
+                {
+                    "target_app": "grantdeck",
+                    "status": "FAILED",
+                    "error_message": (result.reason or "fetch_failed")[:400],
+                    "started_at": utc_now(),
+                    "finished_at": utc_now(),
+                    "fetched_count": 0,
+                    "inserted_count": 0,
+                    "merged_count": 0,
+                    "duration_ms": int((time.time() - started) * 1000),
+                }
+            ).execute()
+            continue
 
-            body = res.text[:200_000]
-            new_status, keywords = detect_status(body)
-            etag = res.headers.get("ETag")
-            patch = {"last_checked_at": utc_now()}
-            if etag:
-                patch["etag"] = etag
+        checked += 1
+        if result.status_code == 304:
+            sb.table("grants").update({"last_checked_at": utc_now()}).eq(
+                "id", grant["id"]
+            ).execute()
+            continue
 
-            if new_status and new_status != grant["status"]:
-                patch["status"] = new_status
-                patch["updated_at"] = utc_now()
-                sb.table("grant_revisions").insert(
-                    {
-                        "grant_id": grant["id"],
-                        "change_type": (
-                            "budget_exhausted"
-                            if new_status == "budget_exhausted"
-                            else "status_changed"
-                        ),
-                        "previous_status": grant["status"],
-                        "new_status": new_status,
-                        "detected_keywords": keywords,
-                        "note": "status_poller keyword/ETag check",
-                        "raw_snapshot": {"url": target, "status_code": res.status_code},
-                    }
-                ).execute()
-                changed += 1
+        new_status, keywords = detect_status(result.text)
+        patch = {"last_checked_at": utc_now()}
+        if result.etag:
+            patch["etag"] = result.etag
 
-            sb.table("grants").update(patch).eq("id", grant["id"]).execute()
-            time.sleep(polite_gap_sec)
+        if new_status and new_status != grant["status"]:
+            patch["status"] = new_status
+            patch["updated_at"] = utc_now()
+            sb.table("grant_revisions").insert(
+                {
+                    "grant_id": grant["id"],
+                    "change_type": (
+                        "budget_exhausted"
+                        if new_status == "budget_exhausted"
+                        else "status_changed"
+                    ),
+                    "previous_status": grant["status"],
+                    "new_status": new_status,
+                    "detected_keywords": keywords,
+                    "note": "status_poller keyword/ETag check",
+                    "raw_snapshot": {
+                        "url": target,
+                        "status_code": result.status_code,
+                    },
+                }
+            ).execute()
+            changed += 1
+
+        sb.table("grants").update(patch).eq("id", grant["id"]).execute()
 
     sb.table("crawl_logs").insert(
         {

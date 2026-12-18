@@ -17,7 +17,7 @@ Stack: Next.js (App Router, TypeScript), Tailwind CSS, Framer Motion, Zustand, L
 4. **Three separated layouts** — `src/layouts/mobile_portrait/` (default SSR), `mobile_landscape/`, `desktop/`. Presentation only in layouts; logic in `src/hooks/` and `src/lib/`.
 
 5. **Unsplash only** — no Pexels. Serve via `unsplash_photo_cache` + `images.unsplash.com` hotlinks with photographer attribution + UTM. Hard ≤45 API calls / rolling hour.
-6. **Polite collection** — never hammer official sites or Gemini/Unsplash. Same-host ≥60s + jitter; on failure ≤6 retries / UTC day ≥1h apart. Goal is a 30-day corpus for analysis, not realtime freshness.
+6. **Polite collection** — never hammer official sites or Gemini/Unsplash. Honor J-Grants ≤10 req/s as a universal ceiling; operate far slower (≥60s between any official requests + same-host jitter). On failure ≤6 retries / UTC day ≥1h apart. Goal is a 30-day corpus for analysis, not realtime freshness.
 
 7. **HUD / access**
    - S00 Intro: sound default OFF; bottom-right `"Skip"` always English; no Logout.

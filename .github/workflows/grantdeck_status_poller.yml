@@ -47,7 +47,11 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          # ≥60s between official URLs — never stress portals
+          # Same universal ceiling as ingest (J-Grants ≤10/s → all hosts; ≥60s gaps)
+          GRANTDECK_MAX_REQ_PER_SEC: "10"
+          GRANTDECK_GLOBAL_INTERVAL_SEC: "60"
+          GRANTDECK_HOST_DELAY_SEC: "60"
+          GRANTDECK_HOST_JITTER_SEC: "90"
           GRANTDECK_STATUS_GAP_SEC: "60"
           GRANTDECK_STATUS_MAX_GRANTS: "12"
         run: python status_poller.py

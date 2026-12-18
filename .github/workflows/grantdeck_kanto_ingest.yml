@@ -46,7 +46,9 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          # Tiny batches + ≥60s host gaps; fail retries ≤6/day ≥1h (crawl_policy)
+          # J-Grants ≤10/s ceiling applied to ALL hosts; corpus uses ≥60s same-host.
+          GRANTDECK_MAX_REQ_PER_SEC: "10"
+          GRANTDECK_GLOBAL_INTERVAL_SEC: "60"
           GRANTDECK_INGEST_MAX_SOURCES: "1"
           GRANTDECK_INGEST_MAX_PAGES: "4"
           GRANTDECK_INGEST_MAX_GRANTS: "3"

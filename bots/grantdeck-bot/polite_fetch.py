@@ -1,6 +1,10 @@
 """Host-aware polite HTTP fetch for GrantDeck crawlers.
 
-Never stress source sites: one request per host at a time, ≥60s + jitter gap.
+Applies to J-Grants and every other official host:
+
+1. Legal ceiling: never exceed 10 requests/second (J-Grants published limit).
+2. Corpus pace: ≥60s between any official requests + ≥60s same-host + jitter.
+3. One in-flight request per host; robots.txt cached + rate-gated.
 """
 
 from __future__ import annotations
@@ -14,7 +18,13 @@ from urllib.parse import urlparse
 import httpx
 
 from compliance import can_fetch, polite_headers
-from crawl_policy import HOST_BASE_DELAY_SEC, HOST_JITTER_SEC
+from crawl_policy import (
+    EFFECTIVE_GLOBAL_INTERVAL_SEC,
+    EFFECTIVE_HOST_DELAY_SEC,
+    HOST_JITTER_SEC,
+    MIN_ANY_REQUEST_INTERVAL_SEC,
+    policy_summary,
+)
 
 DEFAULT_TIMEOUT = 25.0
 
@@ -31,41 +41,80 @@ class FetchResult:
 
 
 class PoliteFetcher:
+    """Process-wide rate gate for all official-site HTTP used by bots."""
+
+    _shared_global_lock = threading.Lock()
+    _shared_last_any: float = 0.0
+
     def __init__(
         self,
         *,
-        base_delay: float = HOST_BASE_DELAY_SEC,
-        jitter: float = HOST_JITTER_SEC,
+        base_delay: float | None = None,
+        jitter: float | None = None,
         timeout: float = DEFAULT_TIMEOUT,
+        global_min_interval: float | None = None,
     ) -> None:
-        self.base_delay = max(base_delay, 60.0)
-        self.jitter = max(jitter, 0.0)
+        self.base_delay = max(
+            float(base_delay if base_delay is not None else EFFECTIVE_HOST_DELAY_SEC),
+            MIN_ANY_REQUEST_INTERVAL_SEC,
+        )
+        self.jitter = max(
+            float(jitter if jitter is not None else HOST_JITTER_SEC),
+            0.0,
+        )
+        # Corpus default: ≥60s between ANY official calls (all hosts).
+        # Still never faster than the ≤10/s legal floor.
+        self.global_min_interval = max(
+            float(
+                global_min_interval
+                if global_min_interval is not None
+                else EFFECTIVE_GLOBAL_INTERVAL_SEC
+            ),
+            MIN_ANY_REQUEST_INTERVAL_SEC,
+        )
         self.timeout = timeout
         self._locks: dict[str, threading.Lock] = {}
         self._last_hit: dict[str, float] = {}
-        self._global = threading.Lock()
+        self._hosts_lock = threading.Lock()
+        print(f"[polite_fetch] policy: {policy_summary()}")
 
     def _host(self, url: str) -> str:
         return (urlparse(url).hostname or "unknown").lower()
 
     def _lock_for(self, host: str) -> threading.Lock:
-        with self._global:
+        with self._hosts_lock:
             if host not in self._locks:
                 self._locks[host] = threading.Lock()
             return self._locks[host]
+
+    def _wait_global(self) -> None:
+        """Space all official traffic (J-Grants ceiling + 30-day corpus pace)."""
+        with PoliteFetcher._shared_global_lock:
+            last = PoliteFetcher._shared_last_any
+            need = self.global_min_interval
+            elapsed = time.monotonic() - last
+            if last > 0 and elapsed < need:
+                time.sleep(need - elapsed)
+            PoliteFetcher._shared_last_any = time.monotonic()
 
     def _wait_host(self, host: str) -> None:
         last = self._last_hit.get(host, 0.0)
         need = self.base_delay + random.uniform(0, self.jitter)
         elapsed = time.monotonic() - last
-        if elapsed < need:
+        if last > 0 and elapsed < need:
             time.sleep(need - elapsed)
+
+    def _gate_before_outbound(self, host: str) -> None:
+        # Long same-host gap, then global corpus spacing, then mark the slot.
+        self._wait_host(host)
+        self._wait_global()
+        self._last_hit[host] = time.monotonic()
 
     def fetch(self, url: str, *, etag: str | None = None) -> FetchResult:
         host = self._host(url)
         lock = self._lock_for(host)
         with lock:
-            if not can_fetch(url):
+            if not can_fetch(url, wait_fn=lambda: self._gate_before_outbound(host)):
                 return FetchResult(
                     url=url,
                     status_code=0,
@@ -75,7 +124,8 @@ class PoliteFetcher:
                     failed=True,
                     reason="robots_disallow",
                 )
-            self._wait_host(host)
+            # Page GET also consumes the rate budget (robots may have just used it).
+            self._gate_before_outbound(host)
             headers = polite_headers(etag)
             try:
                 with httpx.Client(

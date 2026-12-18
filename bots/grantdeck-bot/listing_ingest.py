@@ -24,6 +24,7 @@ from crawl_policy import (
     utc_now,
 )
 from deduplicator import source_url_hash, title_key
+from crawl_policy import policy_summary
 from polite_fetch import PoliteFetcher
 from supabase_env import missing_supabase_message, supabase_credentials
 
@@ -158,6 +159,7 @@ def main() -> int:
         print("[listing_ingest] no due sources")
         return 0
 
+    print(f"[listing_ingest] {policy_summary()}")
     fetcher = PoliteFetcher()
     started = time.time()
     fetched = 0

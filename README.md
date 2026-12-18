@@ -83,7 +83,7 @@ Workflows:
 
 ## Crawl / Gemini politeness
 
-- Official sites: ≥60s + jitter between same-host requests; tiny hourly batches.
+- Official sites (J-Grants ≤10/s ceiling, applied to **all** hosts): ≥60s between any requests + same-host jitter; tiny hourly batches for a 30-day corpus.
 - Collection failures: ≤6 retries / UTC day, ≥1 hour apart (`crawl_policy` + `crawl_sources` fail budget).
 - Gemini quest ranking: sequential model failover with a polite gap (default 2.5s) — never burst.
 
