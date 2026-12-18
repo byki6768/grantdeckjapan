@@ -16,11 +16,27 @@ export const WAVE1_PREFECTURES: PrefectureCode[] = [
   "SAITAMA",
 ];
 
+/** @deprecated Wave-1 allowlist — Phase-2 uses all picker_visible Kanto cities from hub. */
 export const WAVE1_CITY_CODES = [
   "Yokohama-shi",
   "Kawasaki-shi",
   "Chiba-shi",
   "Saitama-shi",
+] as const;
+
+/** Priority Wave-2 city codes for gap-fill crawl sources (subset of picker_visible). */
+export const WAVE2_PRIORITY_CITY_CODES = [
+  "Sagamihara-shi",
+  "Yokosuka-shi",
+  "Fujisawa-shi",
+  "Funabashi-shi",
+  "Matsudo-shi",
+  "Kashiwa-shi",
+  "Ichikawa-shi",
+  "Kawaguchi-shi",
+  "Kawagoe-shi",
+  "Tokorozawa-shi",
+  "Koshigaya-shi",
 ] as const;
 
 export interface AreaRow {

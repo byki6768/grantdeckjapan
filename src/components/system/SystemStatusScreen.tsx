@@ -50,11 +50,11 @@ export function SystemStatusScreen() {
           .limit(1),
         client
           .from("crawl_sources")
-          .select("name,next_crawl_at")
+          .select("name,next_crawl_at,tokyo_area_code,prefecture_code")
           .contains("target_apps", ["grantdeck"])
           .eq("is_active", true)
           .order("next_crawl_at", { ascending: true })
-          .limit(5),
+          .limit(8),
       ]);
 
       if (grantsRes.error && sourcesRes.error && logsRes.error) return;

@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import {
   PREFECTURE_LABELS,
-  WAVE1_CITY_CODES,
   WAVE1_PREFECTURES,
   type AreaRow,
   type PrefectureCode,
@@ -11,8 +10,6 @@ import {
   getSupabaseAnonServerClient,
   getSupabaseServiceClient,
 } from "@/lib/supabase/server";
-
-const WAVE1_CITY_SET = new Set<string>(WAVE1_CITY_CODES);
 
 function mapRow(row: {
   code: string;
@@ -84,15 +81,10 @@ export async function GET(request: Request) {
     );
   }
 
-  const mapped = (data ?? [])
+  // Phase-2: all picker_visible Kanto areas (Tokyo wards/cities + Kanagawa/Chiba/Saitama cities).
+  const areas = (data ?? [])
     .map(mapRow)
     .filter((row): row is AreaRow => Boolean(row));
-
-  // Wave-1 non-Tokyo cities: only major cities; Tokyo keeps full picker_visible set.
-  const areas = mapped.filter((area) => {
-    if (area.prefectureCode === "TOKYO") return true;
-    return WAVE1_CITY_SET.has(area.code);
-  });
 
   return NextResponse.json({
     ok: true,

@@ -35,7 +35,8 @@ then runs much slower (≥60s same-host) so the first month of data accumulates 
 | `listing_ingest.py` | Hourly due-source claim → `grants` + `crawl_logs` |
 | `status_poller.py` | Daily gentle status keywords → `grant_revisions` + `crawl_logs` |
 | `seed_sources_and_grants.py` | National seed sources + reference grants |
-| `seed_kanto_sources.py` | Wave-1 Kanto sources (prefs + Yokohama/Kawasaki/Chiba/Saitama) |
+| `seed_kanto_sources.py` | Wave-1 + Wave-2 Kanto sources (prefs + major/priority cities) |
+| `kanto_coverage_report.py` | Reuse-first gap report (city × topic) before seeding |
 | `supabase_env.py` | Shared Supabase credential loader |
 
 ## Scheduling
@@ -55,10 +56,18 @@ python -m venv .venv
 pip install -r requirements.txt
 # Export the same vars as `.env.local` (never commit secrets)
 python seed_sources_and_grants.py
-python seed_kanto_sources.py
-python listing_ingest.py
+python kanto_coverage_report.py   # reuse gate — review gaps before/after seed
+python seed_kanto_sources.py      # upsert Wave-1+2; staggered next_crawl_at
+python listing_ingest.py          # ≤1 source / run, ≥60s gaps
 python status_poller.py
 ```
+
+### Wave-2 Kanto (reuse-first)
+
+- Quest already OR-matches nationwide + prefecture + city grants — empty city corpus still surfaces pref/national rows.
+- `kanto_coverage_report.py` lists city×topic gaps; prefer reuse when pref/nationwide already covers the topic.
+- Wave-2 city sources (Sagamihara, Yokosuka, Fujisawa, Funabashi, Matsudo, Kashiwa, Ichikawa, Kawaguchi, Kawagoe, Tokorozawa, Koshigaya) use `stagger_hours` 25–45 so they share the 24h+ queue with Wave-1 — **do not** raise `MAX_SOURCES_PER_RUN` above 1.
+- UI `/api/areas` returns all `picker_visible` Kanto cities (not only the Wave-1 four).
 
 Never write sibling tables (`events`, `drops`, …). Always set `crawl_logs.target_app = 'grantdeck'`.
 Filter sources with `'grantdeck' = ANY(target_apps)`.
