@@ -41,11 +41,13 @@ Production: **https://grantdeckjapan.vercel.app** (Vercel project `byki6768/gran
 
 ### GitHub Actions secrets
 
-For Unsplash harvesting + grant status polling:
+Required for scheduled bots (repo → Settings → Secrets and variables → Actions):
 
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `SUPABASE_SERVICE_ROLE_KEY`
-- `UNSPLASH_ACCESS_KEY`
+- `UNSPLASH_ACCESS_KEY` (harvester only)
+
+If these are missing, workflows skip crawl/harvest steps with a warning instead of failing the run (no failure-mail spam). Soft-exit also applies inside the Python bots.
 
 Workflows:
 

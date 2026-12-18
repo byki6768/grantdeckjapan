@@ -3,10 +3,8 @@
 from __future__ import annotations
 
 import hashlib
-import os
 from datetime import datetime, timedelta, timezone
 
-from dotenv import load_dotenv
 from supabase import create_client
 
 
@@ -49,14 +47,14 @@ def url_hash(url: str) -> str:
 
 
 def main() -> int:
-    load_dotenv()
-    # Also try repo-root .env.local conventions via env already exported in CI.
-    url = os.environ.get("NEXT_PUBLIC_SUPABASE_URL") or os.environ.get("SUPABASE_URL")
-    key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
-    if not url or not key:
-        print("[seed] missing Supabase env")
-        return 1
+    from supabase_env import missing_supabase_message, supabase_credentials
 
+    creds = supabase_credentials()
+    if not creds:
+        print(missing_supabase_message("seed"))
+        return 0
+
+    url, key = creds
     sb = create_client(url, key)
     for source in SOURCES:
         sb.table("crawl_sources").upsert(source, on_conflict="source_key").execute()

@@ -5,16 +5,15 @@ Uses long gaps between requests; never bursts official portals.
 
 from __future__ import annotations
 
-import os
 import time
 from datetime import datetime, timezone
 
 import httpx
-from dotenv import load_dotenv
 from supabase import create_client
 
 from compliance import can_fetch, polite_headers
 from crawl_policy import MAX_STATUS_GRANTS_PER_RUN, STATUS_GAP_SEC
+from supabase_env import missing_supabase_message, supabase_credentials
 
 CLOSED_KEYWORDS = ("公募終了", "受付終了", "募集終了", "申請受付は終了")
 BUDGET_KEYWORDS = ("予算上限", "予算の上限", "予算に達した", "受付を終了する場合があります")
@@ -40,13 +39,12 @@ def detect_status(body: str) -> tuple[str | None, list[str]]:
 
 
 def main() -> int:
-    load_dotenv()
-    url = os.environ.get("NEXT_PUBLIC_SUPABASE_URL") or os.environ.get("SUPABASE_URL")
-    key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
-    if not url or not key:
-        print("[status_poller] missing Supabase env; exiting")
+    creds = supabase_credentials()
+    if not creds:
+        print(missing_supabase_message("status_poller"))
         return 0
 
+    url, key = creds
     sb = create_client(url, key)
     grants = (
         sb.table("grants")

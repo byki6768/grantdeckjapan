@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import hashlib
-import os
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlparse
 
-from dotenv import load_dotenv
 from supabase import create_client
+
+from supabase_env import missing_supabase_message, supabase_credentials
 
 # Stagger next_crawl_at across ~24h so hourly workers stay gentle.
 SOURCES = [
@@ -192,13 +192,13 @@ def host_of(url: str) -> str:
 
 
 def main() -> int:
-    load_dotenv()
-    url = os.environ.get("NEXT_PUBLIC_SUPABASE_URL") or os.environ.get("SUPABASE_URL")
-    key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
-    if not url or not key:
-        print("[seed_kanto] missing Supabase env")
-        return 1
+    creds = supabase_credentials()
+    if not creds:
+        # Exit 0 so scheduled Actions do not spam failure mail when secrets are unset.
+        print(missing_supabase_message("seed_kanto"))
+        return 0
 
+    url, key = creds
     sb = create_client(url, key)
     now = datetime.now(timezone.utc)
 

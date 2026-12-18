@@ -6,13 +6,11 @@ Failures retry ≤6 times/UTC day with ≥1h gaps (crawl_policy).
 
 from __future__ import annotations
 
-import os
 import re
 import time
 from html import unescape
 from urllib.parse import urljoin, urlparse
 
-from dotenv import load_dotenv
 from supabase import create_client
 
 from crawl_policy import (
@@ -27,6 +25,7 @@ from crawl_policy import (
 )
 from deduplicator import source_url_hash, title_key
 from polite_fetch import PoliteFetcher
+from supabase_env import missing_supabase_message, supabase_credentials
 
 TITLE_HINTS = (
     "補助",
@@ -88,6 +87,21 @@ def extract_candidate_links(listing_url: str, html: str) -> list[tuple[str, str]
 def guess_category(title: str, topics: list[str]) -> str:
     if "投資" in title or "誘致" in title or "investment" in topics:
         return "investment"
+    if any(
+        w in title
+        for w in (
+            "求人",
+            "採用",
+            "アルバイト",
+            "インターン",
+            "公務員",
+            "説明会",
+            "就職フェア",
+            "転職フェア",
+            "合同企業",
+        )
+    ):
+        return "jobs"
     if "雇用" in title or "人材" in title or "hiring" in topics:
         return "employment"
     if "コンテスト" in title or "ピッチ" in title or "contest" in topics:
@@ -115,13 +129,12 @@ def guess_topics(title: str, defaults: list[str]) -> list[str]:
 
 
 def main() -> int:
-    load_dotenv()
-    url = os.environ.get("NEXT_PUBLIC_SUPABASE_URL") or os.environ.get("SUPABASE_URL")
-    key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
-    if not url or not key:
-        print("[listing_ingest] missing Supabase env; exiting quietly")
+    creds = supabase_credentials()
+    if not creds:
+        print(missing_supabase_message("listing_ingest"))
         return 0
 
+    url, key = creds
     sb = create_client(url, key)
     now = utc_now()
     due = (

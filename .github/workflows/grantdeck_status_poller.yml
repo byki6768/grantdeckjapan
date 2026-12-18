@@ -14,12 +14,26 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Check required secrets
+        id: secrets
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if [ -z "$NEXT_PUBLIC_SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "::warning::Missing Actions secrets NEXT_PUBLIC_SUPABASE_URL and/or SUPABASE_SERVICE_ROLE_KEY — poller skipped."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Install deps
+        if: steps.secrets.outputs.ready == 'true'
         working-directory: bots/grantdeck-bot
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
       - name: Seed sources (idempotent)
+        if: steps.secrets.outputs.ready == 'true'
         working-directory: bots/grantdeck-bot
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
@@ -28,6 +42,7 @@ jobs:
           python seed_sources_and_grants.py
           python seed_kanto_sources.py
       - name: Poll grant status
+        if: steps.secrets.outputs.ready == 'true'
         working-directory: bots/grantdeck-bot
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
