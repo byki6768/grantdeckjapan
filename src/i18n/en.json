@@ -50,17 +50,18 @@
   },
   "lobby": {
     "title": "Card Wallet",
-    "subtitle": "Choose a grant path or spin the hidden gacha.",
+    "subtitle": "Pick a category or open AI-found information.",
     "resetOrder": "Reset order",
-    "card01": "AI Hidden Grant Gacha",
+    "card01": "Info AI Finds for You",
+    "cardJobs": "Jobs & Hiring",
     "card02": "Startup Subsidies",
     "card03": "IT / DX / AI Adoption",
     "card04": "Foreigner & Overseas Corp",
     "card05": "Kanto Regional Support",
     "card06": "Contests & Accelerators",
     "card07": "Employment & Training Grants",
-    "gachaTitle": "Hidden Grant Roulette",
-    "gachaSpinning": "Drawing a calm brass match…",
+    "gachaTitle": "AI Match Roulette",
+    "gachaSpinning": "Quietly matching a category…",
     "gachaResult": "Matched category",
     "gachaContinue": "Begin eligibility",
     "badgeGrantSeeker": "Grant Seeker"
@@ -82,7 +83,128 @@
     "over3": "3+ years",
     "solo": "Solo / Micro",
     "team": "Team / SME",
-    "saved": "Profile traits saved"
+    "saved": "Profile traits saved",
+    "aiIntent": {
+      "title": "What are you looking for?",
+      "subtitle": "AI will build the right profile questions and results.",
+      "change": "Change purpose",
+      "hiringTitle": "Hiring (employer)",
+      "hiringBody": "I represent a company or institution looking for talent",
+      "seekingTitle": "Job seeking",
+      "seekingBody": "I want full-time, contract, intern, or part-time roles",
+      "businessTitle": "Business owner",
+      "businessBody": "I want subsidies, grants, or contest support"
+    },
+    "profiles": {
+      "startup": {
+        "title": "Startup support profile",
+        "subtitle": "Flip the traits that fit startup subsidy rules."
+      },
+      "it_dx": {
+        "title": "IT / DX adoption profile",
+        "subtitle": "Choose digital investment scale and readiness."
+      },
+      "foreigner": {
+        "title": "Foreigner / market-entry profile",
+        "subtitle": "Pick residency and venture stage that match support menus."
+      },
+      "contest": {
+        "title": "Contest & pitch profile",
+        "subtitle": "Choose entry format and growth stage."
+      },
+      "employment": {
+        "title": "Hiring-grant profile",
+        "subtitle": "Employer-side traits for training and hiring grants."
+      },
+      "jobs": {
+        "title": "Jobs & hiring profile",
+        "subtitle": "Seeking or hiring — includes regional job fairs."
+      },
+      "ai": {
+        "title": "AI match profile",
+        "subtitle": "Flip requirements tailored to your purpose."
+      },
+      "aiBusiness": {
+        "title": "Business owner profile",
+        "subtitle": "Business traits used to match support programs."
+      },
+      "aiSeeking": {
+        "title": "Job seeker profile",
+        "subtitle": "Work style and status for openings and career fairs."
+      },
+      "aiHiring": {
+        "title": "Employer hiring profile",
+        "subtitle": "Org size and role types you want to post."
+      }
+    },
+    "startup": {
+      "corp": "Incorporated startup",
+      "sole": "Sole / pre-startup",
+      "inJapan": "Operating in Japan",
+      "overseas": "Entering from overseas",
+      "early": "Under 3 years old",
+      "later": "3+ years operating",
+      "solo": "Solo / micro team",
+      "team": "Team with staff"
+    },
+    "it": {
+      "corp": "Corp DX investment",
+      "sole": "Solo / micro IT adoption",
+      "earlyDx": "Starting DX seriously",
+      "matureDx": "Already partly digital",
+      "micro": "Small-team start",
+      "sme": "Cross-department DX",
+      "domestic": "Japan-first sites",
+      "crossBorder": "Cross-border ops"
+    },
+    "foreigner": {
+      "inJapan": "Living / active in Japan",
+      "entering": "Entering from overseas",
+      "corp": "Company formed / planned",
+      "founder": "Solo founder / freelance",
+      "new": "Under 3 years in Japan",
+      "established": "3+ years track record",
+      "solo": "Solo venture",
+      "team": "Team / multi-site"
+    },
+    "contest": {
+      "corp": "Corporate team entry",
+      "individual": "Individual / pre-startup",
+      "soloPitch": "Solo / tiny pitch",
+      "teamPitch": "Multi-person team",
+      "seed": "Seed / early",
+      "growth": "Growth stage",
+      "local": "Domestic contests",
+      "global": "International tracks"
+    },
+    "hr": {
+      "employer": "Insured employer",
+      "smallBiz": "Micro / sole hiring",
+      "fewHires": "Small hire volume",
+      "manyHires": "Ongoing hiring plan",
+      "youngFirm": "Young company",
+      "established": "Established workplace",
+      "domesticOffice": "Japan workplace",
+      "overseasHq": "Overseas HQ + JP site"
+    },
+    "jobs": {
+      "seekingSide": "Job seeking",
+      "hiringSide": "Hiring talent",
+      "citizen": "JP citizen / permanent",
+      "visa": "Work visa eligible",
+      "fulltime": "Full-time / contract",
+      "flexible": "Intern / part-time / temp",
+      "liveJapan": "Want to work in Japan",
+      "fromAbroad": "Open to overseas applicants",
+      "junior": "Under 3 years experience",
+      "senior": "3+ years experience",
+      "orgCorp": "Hiring as a company/agency",
+      "orgSole": "Hiring as a micro business",
+      "hireFew": "Few / spot hires",
+      "hireMany": "Multiple ongoing hires",
+      "postFulltime": "Posting full-time roles",
+      "postFlexible": "Posting intern / part-time"
+    }
   },
   "readiness": {
     "title": "Document readiness",

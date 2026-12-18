@@ -34,8 +34,8 @@ export function GrantPassportScreen() {
   };
 
   return (
-    <section className="space-y-4" data-testid="screen-grantPassport">
-      <h2 className="text-2xl font-semibold text-[var(--primary-ink)]">
+    <section className="min-w-0 space-y-4" data-testid="screen-grantPassport">
+      <h2 className="text-2xl font-semibold break-words text-[var(--primary-ink)]">
         {t("nav.grantPassport")}
       </h2>
       <div className="rounded-3xl bg-white p-4 shadow-[0_10px_28px_rgba(30,41,59,0.06)]">
@@ -60,16 +60,16 @@ export function GrantPassportScreen() {
         passportEntries.map((entry) => (
           <details
             key={entry.grantId}
-            className="rounded-3xl bg-white p-4 shadow-[0_10px_28px_rgba(30,41,59,0.06)]"
+            className="min-w-0 rounded-3xl bg-white p-4 shadow-[0_10px_28px_rgba(30,41,59,0.06)]"
             open
           >
-            <summary className="cursor-pointer font-semibold text-[var(--primary-ink)]">
+            <summary className="cursor-pointer break-words font-semibold text-[var(--primary-ink)]">
               {lang === "ja"
                 ? entry.titleJa
                 : lang === "ko"
                   ? entry.titleKo
                   : entry.titleEn}
-              <span className="ml-2 text-xs text-[var(--stamp-gold)]">
+              <span className="ml-2 inline-block text-xs text-[var(--stamp-gold)]">
                 {entry.stampLabel}
               </span>
             </summary>

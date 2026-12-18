@@ -3,39 +3,15 @@
 import { useEffect } from "react";
 import { useI18n } from "@/hooks/useI18n";
 import {
+  resolveEligibilityProfile,
+  type EligibilityFlipDef,
+} from "@/lib/eligibility/profilesByCategory";
+import {
   hydrateProfileTraits,
   useAppStore,
+  type AiQuestIntent,
   type ProfileTraits,
 } from "@/store/useAppStore";
-
-type TraitKey = keyof ProfileTraits;
-
-const CARDS: Array<{
-  key: TraitKey;
-  front: { value: ProfileTraits[TraitKey]; labelKey: string };
-  back: { value: ProfileTraits[TraitKey]; labelKey: string };
-}> = [
-  {
-    key: "entity",
-    front: { value: "corporation", labelKey: "eligibility.corporation" },
-    back: { value: "sole", labelKey: "eligibility.sole" },
-  },
-  {
-    key: "residency",
-    front: { value: "japan", labelKey: "eligibility.japan" },
-    back: { value: "overseas", labelKey: "eligibility.overseas" },
-  },
-  {
-    key: "tenure",
-    front: { value: "under3", labelKey: "eligibility.under3" },
-    back: { value: "over3", labelKey: "eligibility.over3" },
-  },
-  {
-    key: "scale",
-    front: { value: "solo", labelKey: "eligibility.solo" },
-    back: { value: "team", labelKey: "eligibility.team" },
-  },
-];
 
 function FlipCard({
   labelFront,
@@ -70,10 +46,35 @@ function FlipCard({
   );
 }
 
+const AI_INTENTS: Array<{
+  id: AiQuestIntent;
+  titleKey: string;
+  bodyKey: string;
+}> = [
+  {
+    id: "hiring",
+    titleKey: "eligibility.aiIntent.hiringTitle",
+    bodyKey: "eligibility.aiIntent.hiringBody",
+  },
+  {
+    id: "seeking",
+    titleKey: "eligibility.aiIntent.seekingTitle",
+    bodyKey: "eligibility.aiIntent.seekingBody",
+  },
+  {
+    id: "business",
+    titleKey: "eligibility.aiIntent.businessTitle",
+    bodyKey: "eligibility.aiIntent.businessBody",
+  },
+];
+
 export function EligibilityFlipScreen() {
   const { t } = useI18n();
   const traits = useAppStore((s) => s.profileTraits);
   const setProfileTraits = useAppStore((s) => s.setProfileTraits);
+  const selectedCategory = useAppStore((s) => s.selectedCategory);
+  const aiQuestIntent = useAppStore((s) => s.aiQuestIntent);
+  const setAiQuestIntent = useAppStore((s) => s.setAiQuestIntent);
   const setScreen = useAppStore((s) => s.setScreen);
   const showToast = useAppStore((s) => s.showToast);
 
@@ -81,31 +82,106 @@ export function EligibilityFlipScreen() {
     hydrateProfileTraits();
   }, []);
 
+  // Non-AI cards must never keep a leftover AI intent from a prior run.
+  useEffect(() => {
+    if (selectedCategory !== "gacha" && aiQuestIntent) {
+      setAiQuestIntent(null);
+    }
+  }, [selectedCategory, aiQuestIntent, setAiQuestIntent]);
+
+  // No card selected → bounce home (avoids legacy generic profile).
+  useEffect(() => {
+    if (!selectedCategory) {
+      setScreen("lobby");
+    }
+  }, [selectedCategory, setScreen]);
+
+  const needsAiIntent = selectedCategory === "gacha" && !aiQuestIntent;
+  const profile = resolveEligibilityProfile(selectedCategory, aiQuestIntent);
+
+  const onFlip = (def: EligibilityFlipDef) => {
+    const flipped = traits[def.key] === def.back.value;
+    setProfileTraits({
+      [def.key]: flipped ? def.front.value : def.back.value,
+    } as Partial<ProfileTraits>);
+  };
+
+  if (needsAiIntent) {
+    return (
+      <section className="space-y-4" data-testid="screen-eligibilityFlip">
+        <div>
+          <h2 className="text-2xl font-semibold text-[var(--primary-ink)]">
+            {t("eligibility.aiIntent.title")}
+          </h2>
+          <p className="mt-1 text-sm text-[var(--muted-ink)]">
+            {t("eligibility.aiIntent.subtitle")}
+          </p>
+        </div>
+
+        <div className="grid gap-3">
+          {AI_INTENTS.map((intent) => (
+            <button
+              key={intent.id}
+              type="button"
+              className="min-h-[5.5rem] rounded-2xl border border-black/5 bg-white p-4 text-left shadow-[0_10px_28px_rgba(30,41,59,0.06)] transition hover:border-[var(--trust-emerald)]/40"
+              data-testid={`ai-intent-${intent.id}`}
+              onClick={() => {
+                setAiQuestIntent(intent.id);
+                if (intent.id === "hiring") {
+                  setProfileTraits({ laborSide: "hiring" });
+                } else if (intent.id === "seeking") {
+                  setProfileTraits({ laborSide: "seeking" });
+                }
+              }}
+            >
+              <p className="text-base font-semibold text-[var(--primary-ink)]">
+                {t(intent.titleKey)}
+              </p>
+              <p className="mt-1 text-sm text-[var(--muted-ink)]">
+                {t(intent.bodyKey)}
+              </p>
+            </button>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="space-y-4" data-testid="screen-eligibilityFlip">
       <div>
-        <h2 className="text-2xl font-semibold text-[var(--primary-ink)]">
-          {t("eligibility.title")}
+        <h2 className="text-2xl font-semibold break-words text-[var(--primary-ink)]">
+          {t(profile.titleKey)}
         </h2>
-        <p className="mt-1 text-sm text-[var(--muted-ink)]">
-          {t("eligibility.subtitle")}
+        <p className="mt-1 text-sm break-words text-[var(--muted-ink)]">
+          {t(profile.subtitleKey)}
         </p>
+        {selectedCategory === "gacha" && aiQuestIntent ? (
+          <button
+            type="button"
+            className="mt-2 text-xs font-semibold text-[var(--trust-emerald)] underline-offset-2 hover:underline"
+            data-testid="ai-intent-back"
+            onClick={() => setAiQuestIntent(null)}
+          >
+            {t("eligibility.aiIntent.change")}
+          </button>
+        ) : null}
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        {CARDS.map((card) => {
+      <div
+        className="grid gap-3 sm:grid-cols-2"
+        data-eligibility-category={selectedCategory ?? ""}
+        data-eligibility-intent={aiQuestIntent ?? ""}
+      >
+        {profile.flips.map((card) => {
           const flipped = traits[card.key] === card.back.value;
           return (
             <FlipCard
-              key={card.key}
+              key={`${selectedCategory}-${aiQuestIntent}-${card.key}-${card.front.labelKey}`}
               labelFront={t(card.front.labelKey)}
               labelBack={t(card.back.labelKey)}
               flipped={flipped}
-              onFlip={() => {
-                setProfileTraits({
-                  [card.key]: flipped ? card.front.value : card.back.value,
-                } as Partial<ProfileTraits>);
-              }}
+              onFlip={() => onFlip(card)}
             />
           );
         })}

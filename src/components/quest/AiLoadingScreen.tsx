@@ -4,12 +4,14 @@ import { motion } from "framer-motion";
 import { Compass } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/hooks/useI18n";
+import { effectiveQuestCategory } from "@/lib/eligibility/profilesByCategory";
 import { filterMockGrants } from "@/lib/grants/mockGrants";
 import { useAppStore } from "@/store/useAppStore";
 
 export function AiLoadingScreen() {
   const { t, lang } = useI18n();
   const selectedCategory = useAppStore((s) => s.selectedCategory);
+  const aiQuestIntent = useAppStore((s) => s.aiQuestIntent);
   const readiness = useAppStore((s) => s.readiness);
   const deadlineFilter = useAppStore((s) => s.deadlineFilter);
   const nationwide = useAppStore((s) => s.nationwide);
@@ -20,6 +22,8 @@ export function AiLoadingScreen() {
   const setScreen = useAppStore((s) => s.setScreen);
   const [timedOut, setTimedOut] = useState(false);
   const [retryToken, setRetryToken] = useState(0);
+
+  const questCategory = effectiveQuestCategory(selectedCategory, aiQuestIntent);
 
   useEffect(() => {
     let cancelled = false;
@@ -35,7 +39,7 @@ export function AiLoadingScreen() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            category: selectedCategory,
+            category: questCategory,
             readiness,
             deadlineFilter,
             nationwide,
@@ -43,7 +47,8 @@ export function AiLoadingScreen() {
             tokyoAreaCode,
             foreignerFocus:
               selectedCategory === "foreigner" ||
-              profileTraits.residency === "overseas",
+              profileTraits.residency === "overseas" ||
+              profileTraits.workAuth === "visa",
             lang,
           }),
         });
@@ -62,7 +67,7 @@ export function AiLoadingScreen() {
 
       if (cancelled) return;
       const grants = filterMockGrants({
-        category: selectedCategory,
+        category: questCategory,
         readiness,
         deadlineFilter,
       });
@@ -85,6 +90,7 @@ export function AiLoadingScreen() {
       window.clearTimeout(timeout);
     };
   }, [
+    questCategory,
     selectedCategory,
     readiness,
     deadlineFilter,
@@ -92,6 +98,7 @@ export function AiLoadingScreen() {
     prefectureCode,
     tokyoAreaCode,
     profileTraits.residency,
+    profileTraits.workAuth,
     lang,
     retryToken,
     setDeckGrants,

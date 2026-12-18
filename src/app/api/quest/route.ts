@@ -17,6 +17,7 @@ const schema = z.object({
       "tokyo_local",
       "contest",
       "employment",
+      "jobs",
       "gacha",
     ])
     .nullable()

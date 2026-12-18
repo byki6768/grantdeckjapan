@@ -50,17 +50,18 @@
   },
   "lobby": {
     "title": "카드 지갑",
-    "subtitle": "지원 카테고리를 고르거나 히든 공고 가챠를 돌리세요.",
+    "subtitle": "카테고리를 고르거나 AI가 찾아주는 정보를 열어 보세요.",
     "resetOrder": "순서 초기화",
-    "card01": "AI 히든 공고 가챠",
+    "card01": "AI가 찾아주는 정보",
+    "cardJobs": "채용·구인 정보",
     "card02": "창업 보조금",
     "card03": "IT / DX / AI 도입",
     "card04": "외국인·해외법인",
     "card05": "간토 지역 지원",
     "card06": "공모·액셀러레이터",
     "card07": "고용·인재 조성금",
-    "gachaTitle": "히든 공고 룰렛",
-    "gachaSpinning": "브라스 매치를 차분히 추첨 중…",
+    "gachaTitle": "AI 매치 룰렛",
+    "gachaSpinning": "맞는 카테고리를 차분히 추첨 중…",
     "gachaResult": "매칭된 카테고리",
     "gachaContinue": "자격 진단 시작",
     "badgeGrantSeeker": "Grant Seeker"
@@ -82,7 +83,128 @@
     "over3": "3년 이상",
     "solo": "1인·소규모",
     "team": "팀·중소기업",
-    "saved": "프로필 특성을 저장했습니다"
+    "saved": "프로필 특성을 저장했습니다",
+    "aiIntent": {
+      "title": "먼저 목적을 선택하세요",
+      "subtitle": "AI가 맞는 프로필 질문과 정보를 구성합니다.",
+      "change": "목적 다시 고르기",
+      "hiringTitle": "구인 (채용하는 쪽)",
+      "hiringBody": "기업·기관으로서 인재를 찾고 있습니다",
+      "seekingTitle": "구직 (일하는 쪽)",
+      "seekingBody": "취업·이직·인턴·아르바이트를 찾고 있습니다",
+      "businessTitle": "사업자",
+      "businessBody": "보조금·조성금·공모 지원을 찾고 있습니다"
+    },
+    "profiles": {
+      "startup": {
+        "title": "창업 지원 프로필",
+        "subtitle": "창업 보조금에 맞는 요건을 앞뒤로 고르세요."
+      },
+      "it_dx": {
+        "title": "IT / DX 도입 프로필",
+        "subtitle": "디지털 투자 규모와 준비도를 선택하세요."
+      },
+      "foreigner": {
+        "title": "외국인·해외진출 프로필",
+        "subtitle": "체류·진출 단계에 맞는 요건을 고르세요."
+      },
+      "contest": {
+        "title": "공모·피치 프로필",
+        "subtitle": "참가 형태와 성장 단계를 선택하세요."
+      },
+      "employment": {
+        "title": "고용 조성 프로필",
+        "subtitle": "채용·인재 육성 조성금용 사업자 요건입니다."
+      },
+      "jobs": {
+        "title": "채용·구인 프로필",
+        "subtitle": "구직/구인 입장과 근무 형태를 고르세요. 채용 박람회도 포함됩니다."
+      },
+      "ai": {
+        "title": "AI 매치 프로필",
+        "subtitle": "목적에 맞춘 요건 카드를 선택하세요."
+      },
+      "aiBusiness": {
+        "title": "사업자 프로필",
+        "subtitle": "지원 제도 매칭용 사업 요건을 고르세요."
+      },
+      "aiSeeking": {
+        "title": "구직자 프로필",
+        "subtitle": "근무 형태·체류·경력에 맞는 구인/설명회를 찾기 위한 요건입니다."
+      },
+      "aiHiring": {
+        "title": "구인 측 프로필",
+        "subtitle": "채용하고 싶은 인력 유형과 조직 규모를 고르세요."
+      }
+    },
+    "startup": {
+      "corp": "법인으로 창업·확대",
+      "sole": "개인사업·예비창업",
+      "inJapan": "일본 국내에서 사업",
+      "overseas": "해외 거점·진출 준비",
+      "early": "창업 3년 미만",
+      "later": "창업 3년 이상",
+      "solo": "1인·초소규모",
+      "team": "팀·직원 있음"
+    },
+    "it": {
+      "corp": "법인 DX 투자",
+      "sole": "개인·소규모 IT 도입",
+      "earlyDx": "본격 도입 시작",
+      "matureDx": "일부 이미 도입",
+      "micro": "소수·스몰 스타트",
+      "sme": "부서 횡단 DX",
+      "domestic": "국내 거점 중심",
+      "crossBorder": "해외 연계 있음"
+    },
+    "foreigner": {
+      "inJapan": "일본 거주·활동 중",
+      "entering": "해외에서 진출 준비",
+      "corp": "법인 설립/예정",
+      "founder": "개인 창업·프리랜서",
+      "new": "일본 활동 3년 미만",
+      "established": "3년 이상 실적",
+      "solo": "1인 창업",
+      "team": "팀·거점 확대"
+    },
+    "contest": {
+      "corp": "법인 팀 참가",
+      "individual": "개인/예비창업 참가",
+      "soloPitch": "솔로·소수 피치",
+      "teamPitch": "다수 팀",
+      "seed": "시드/얼리",
+      "growth": "그로스 단계",
+      "local": "국내 공모 중심",
+      "global": "해외·국제 트랙"
+    },
+    "hr": {
+      "employer": "고용보험 적용 사업주",
+      "smallBiz": "소규모·개인 채용",
+      "fewHires": "소수 채용·육성",
+      "manyHires": "지속 채용 계획",
+      "youngFirm": "설립 초기",
+      "established": "실적 있는 사업소",
+      "domesticOffice": "국내 사업소",
+      "overseasHq": "해외 본사+국내"
+    },
+    "jobs": {
+      "seekingSide": "구직 (일하고 싶음)",
+      "hiringSide": "구인 (채용하고 싶음)",
+      "citizen": "일본 국적/영주 등",
+      "visa": "취업 비자로 근무",
+      "fulltime": "정규·계약직",
+      "flexible": "인턴·알바·임시",
+      "liveJapan": "일본 내 근무 희망",
+      "fromAbroad": "해외 지원도 가능",
+      "junior": "경력 3년 미만",
+      "senior": "경력 3년 이상",
+      "orgCorp": "법인·기관으로 채용",
+      "orgSole": "개인·소규모 채용",
+      "hireFew": "소수·스팟 채용",
+      "hireMany": "다수·지속 채용",
+      "postFulltime": "정규직 공고",
+      "postFlexible": "인턴/알바 공고"
+    }
   },
   "readiness": {
     "title": "서류·사업계획 준비도",

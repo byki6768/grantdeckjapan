@@ -5,6 +5,7 @@ import type { PrefectureCode } from "@/lib/areas/types";
 import type { DeadlineFilter, MockGrant } from "@/lib/grants/mockGrants";
 import {
   DEFAULT_CARD_ORDER,
+  sanitizeCardOrder,
   type WalletCardId,
 } from "@/lib/lobby/walletCards";
 import {
@@ -52,7 +53,15 @@ export interface ProfileTraits {
   residency: "japan" | "overseas";
   tenure: "under3" | "over3";
   scale: "solo" | "team";
+  /** Job seeker work authorization. */
+  workAuth: "citizen" | "visa";
+  /** Full-time/contract vs intern/part-time/temp. */
+  roleMode: "fulltime" | "flexible";
+  /** Seeking a job vs posting/hiring. */
+  laborSide: "seeking" | "hiring";
 }
+
+export type AiQuestIntent = "hiring" | "seeking" | "business";
 
 export interface PassportEntry {
   grantId: string;
@@ -111,6 +120,8 @@ export interface AppState {
   cardOrder: WalletCardId[];
   selectedCategory: WalletCardId | null;
   selectedGrantId: string | null;
+  /** Set on AI (gacha) card before eligibility flips. */
+  aiQuestIntent: AiQuestIntent | null;
   profileTraits: ProfileTraits;
   readiness: number;
   deadlineFilter: DeadlineFilter;
@@ -150,6 +161,7 @@ export interface AppState {
   setCardOrder: (order: WalletCardId[]) => void;
   setSelectedCategory: (id: WalletCardId | null) => void;
   setSelectedGrantId: (id: string | null) => void;
+  setAiQuestIntent: (intent: AiQuestIntent | null) => void;
   setProfileTraits: (traits: Partial<ProfileTraits>) => void;
   setReadiness: (value: number) => void;
   setDeadlineFilter: (filter: DeadlineFilter) => void;
@@ -186,6 +198,9 @@ const initialTraits: ProfileTraits = {
   residency: "japan",
   tenure: "under3",
   scale: "solo",
+  workAuth: "citizen",
+  roleMode: "fulltime",
+  laborSide: "seeking",
 };
 
 const TRAITS_KEY = "grantdeck.profile_traits";
@@ -253,6 +268,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   cardOrder: [...DEFAULT_CARD_ORDER],
   selectedCategory: null,
   selectedGrantId: null,
+  aiQuestIntent: null,
   profileTraits: initialTraits,
   readiness: 40,
   deadlineFilter: "ai",
@@ -308,12 +324,17 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   beginQuestFlow: () => {
-    const { user } = get();
-    if (isAuthenticated(user.authKind)) {
-      set({ screen: "eligibilityFlip" });
+    const { user, selectedCategory } = get();
+    if (!selectedCategory) {
+      set({ aiQuestIntent: null, screen: "lobby" });
       return;
     }
-    set({ screen: "guestGate" });
+    // Reset AI intent whenever a card quest starts so the 2nd run never reuses step-1.
+    if (isAuthenticated(user.authKind)) {
+      set({ aiQuestIntent: null, screen: "eligibilityFlip" });
+      return;
+    }
+    set({ aiQuestIntent: null, screen: "guestGate" });
   },
 
   setXp: (xp) => set({ xp, level: Math.max(1, Math.floor(xp / 500) + 1) }),
@@ -364,8 +385,10 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   setCardOrder: (cardOrder) => set({ cardOrder }),
-  setSelectedCategory: (selectedCategory) => set({ selectedCategory }),
+  setSelectedCategory: (selectedCategory) =>
+    set({ selectedCategory, aiQuestIntent: null }),
   setSelectedGrantId: (selectedGrantId) => set({ selectedGrantId }),
+  setAiQuestIntent: (aiQuestIntent) => set({ aiQuestIntent }),
 
   setProfileTraits: (partial) => {
     const next = { ...get().profileTraits, ...partial };
@@ -464,7 +487,9 @@ export function hydrateAppSession(): boolean {
     vault: data.vault,
     alarmPrefs: data.alarmPrefs,
     lang: data.lang,
-    cardOrder: data.cardOrder.length ? data.cardOrder : [...DEFAULT_CARD_ORDER],
+    cardOrder: data.cardOrder.length
+      ? sanitizeCardOrder(data.cardOrder)
+      : [...DEFAULT_CARD_ORDER],
     screen: "lobby",
     logoutOpen: false,
     memberLockOpen: false,

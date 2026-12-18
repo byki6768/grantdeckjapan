@@ -36,6 +36,7 @@ const CATEGORIES: WalletCardId[] = [
   "tokyo_local",
   "contest",
   "employment",
+  "jobs",
 ];
 
 const TOPIC_SET = new Set<TopicKey>([

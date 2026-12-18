@@ -19,6 +19,14 @@ type Mode = "login" | "signup";
 
 const shake = { x: [0, -8, 8, -6, 6, 0] };
 
+function resumeQuestOrLobby() {
+  const category = useAppStore.getState().selectedCategory;
+  useAppStore.setState({
+    aiQuestIntent: null,
+    screen: category ? "eligibilityFlip" : "lobby",
+  });
+}
+
 export function AuthScreens({ mode }: { mode: Mode }) {
   const { t } = useI18n();
   const setScreen = useAppStore((s) => s.setScreen);
@@ -77,7 +85,7 @@ export function AuthScreens({ mode }: { mode: Mode }) {
       /* mock-first: local session already set */
     });
     showToast(t("auth.welcomeBack"));
-    setScreen("eligibilityFlip");
+    resumeQuestOrLobby();
   };
 
   const onSubmit = async () => {
@@ -113,7 +121,7 @@ export function AuthScreens({ mode }: { mode: Mode }) {
         loginIdFull: "google-user@example.com",
       });
       showToast(t("auth.welcomeBack"));
-      setScreen("eligibilityFlip");
+      resumeQuestOrLobby();
     } finally {
       setBusy(false);
     }
@@ -259,9 +267,9 @@ export function GuestGateScreen() {
 
   useEffect(() => {
     if (isAuthenticated(authKind)) {
-      setScreen("eligibilityFlip");
+      resumeQuestOrLobby();
     }
-  }, [authKind, setScreen]);
+  }, [authKind]);
 
   const continueGuest = () => {
     if (nickname.trim().length < 2) {
@@ -289,7 +297,7 @@ export function GuestGateScreen() {
       /* guest continues offline */
     });
     showToast(t("auth.guestReady"));
-    setScreen("eligibilityFlip");
+    resumeQuestOrLobby();
   };
 
   if (isAuthenticated(authKind)) {

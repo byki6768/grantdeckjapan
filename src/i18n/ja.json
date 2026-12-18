@@ -50,17 +50,18 @@
   },
   "lobby": {
     "title": "カードウォレット",
-    "subtitle": "支援カテゴリを選ぶか、隠し公募ガチャを回してください。",
+    "subtitle": "カテゴリを選ぶか、AIが見つける情報を開いてください。",
     "resetOrder": "並び順をリセット",
-    "card01": "AI隠し公募ガチャ",
+    "card01": "AIが見つける情報",
+    "cardJobs": "採用・求人情報",
     "card02": "創業補助金",
     "card03": "IT / DX / AI導入",
     "card04": "外国人・海外法人向け",
     "card05": "関東ローカル支援",
     "card06": "コンテスト・アクセラレーター",
     "card07": "雇用・人材助成金",
-    "gachaTitle": "隠し公募ルーレット",
-    "gachaSpinning": "真鍮のマッチを静かに抽選中…",
+    "gachaTitle": "AIマッチ・ルーレット",
+    "gachaSpinning": "最適なカテゴリを静かに抽選中…",
     "gachaResult": "マッチしたカテゴリ",
     "gachaContinue": "資格診断へ進む",
     "badgeGrantSeeker": "Grant Seeker"
@@ -82,7 +83,128 @@
     "over3": "3年以上",
     "solo": "1人・小規模",
     "team": "チーム・中小企業",
-    "saved": "プロファイルを保存しました"
+    "saved": "プロファイルを保存しました",
+    "aiIntent": {
+      "title": "まず目的を選んでください",
+      "subtitle": "AIが最適なプロファイル設問と情報を組み立てます。",
+      "change": "目的を選び直す",
+      "hiringTitle": "求人（採用する側）",
+      "hiringBody": "企業・機関として人材を探している",
+      "seekingTitle": "求職（働く側）",
+      "seekingBody": "就職・転職・インターン・アルバイトを探している",
+      "businessTitle": "事業者",
+      "businessBody": "補助金・助成金・公募支援を探している"
+    },
+    "profiles": {
+      "startup": {
+        "title": "創業支援プロファイル",
+        "subtitle": "創業補助金に合う要件を表裏で選んでください。"
+      },
+      "it_dx": {
+        "title": "IT / DX導入プロファイル",
+        "subtitle": "デジタル投資の規模と体制を選んでください。"
+      },
+      "foreigner": {
+        "title": "外国人・海外進出プロファイル",
+        "subtitle": "在留・進出ステージに合う要件を選んでください。"
+      },
+      "contest": {
+        "title": "コンテスト・ピッチプロファイル",
+        "subtitle": "出場形態と成長ステージを選んでください。"
+      },
+      "employment": {
+        "title": "雇用助成プロファイル",
+        "subtitle": "採用・人材育成助成の事業側要件を選んでください。"
+      },
+      "jobs": {
+        "title": "採用・求人プロファイル",
+        "subtitle": "求職／求人の立場と働き方を選んでください。合同説明会も対象です。"
+      },
+      "ai": {
+        "title": "AIマッチ・プロファイル",
+        "subtitle": "目的に応じた要件カードを選んでください。"
+      },
+      "aiBusiness": {
+        "title": "事業者向けプロファイル",
+        "subtitle": "支援制度マッチ用の事業要件を選んでください。"
+      },
+      "aiSeeking": {
+        "title": "求職者プロファイル",
+        "subtitle": "働き方・在留・経験に合う求人／説明会を探すための要件です。"
+      },
+      "aiHiring": {
+        "title": "求人側プロファイル",
+        "subtitle": "採用したい人材タイプと組織規模を選んでください。"
+      }
+    },
+    "startup": {
+      "corp": "法人で創業・拡大",
+      "sole": "個人事業・創業前",
+      "inJapan": "日本国内で事業",
+      "overseas": "海外拠点・進出準備",
+      "early": "創業3年未満",
+      "later": "創業3年以上",
+      "solo": "1人・超小規模",
+      "team": "チーム・従業員あり"
+    },
+    "it": {
+      "corp": "法人でDX投資",
+      "sole": "個人・小規模でIT導入",
+      "earlyDx": "これから本格導入",
+      "matureDx": "既に一部導入済み",
+      "micro": "少人数・スモールスタート",
+      "sme": "部門横断のDX",
+      "domestic": "国内拠点中心",
+      "crossBorder": "海外連携あり"
+    },
+    "foreigner": {
+      "inJapan": "日本在住・活動中",
+      "entering": "海外から進出準備",
+      "corp": "法人設立済み／予定",
+      "founder": "個人創業・フリーランス",
+      "new": "日本での活動3年未満",
+      "established": "3年以上の実績",
+      "solo": "ひとり起業",
+      "team": "チーム・拠点拡大"
+    },
+    "contest": {
+      "corp": "法人チームで出場",
+      "individual": "個人／プレ創業で出場",
+      "soloPitch": "ソロ・少人数ピッチ",
+      "teamPitch": "複数人チーム",
+      "seed": "シード／アーリー",
+      "growth": "グロース段階",
+      "local": "国内コンテスト中心",
+      "global": "海外・国際枠も"
+    },
+    "hr": {
+      "employer": "雇用保険適用の事業主",
+      "smallBiz": "小規模・個人事業の採用",
+      "fewHires": "少数採用・育成",
+      "manyHires": "継続的な採用計画",
+      "youngFirm": "設立間もない事業",
+      "established": "実績のある事業所",
+      "domesticOffice": "国内事業所あり",
+      "overseasHq": "海外本社＋国内拠点"
+    },
+    "jobs": {
+      "seekingSide": "求職（働きたい）",
+      "hiringSide": "求人（採用したい）",
+      "citizen": "日本国籍／永住など",
+      "visa": "就労ビザで就業",
+      "fulltime": "正社員・契約社員",
+      "flexible": "インターン・アルバイト・臨時",
+      "liveJapan": "日本国内で勤務希望",
+      "fromAbroad": "海外からの応募も可",
+      "junior": "経験3年未満",
+      "senior": "経験3年以上",
+      "orgCorp": "法人・機関として採用",
+      "orgSole": "個人事業・小規模採用",
+      "hireFew": "少人数・スポット採用",
+      "hireMany": "複数名・継続採用",
+      "postFulltime": "正社員枠を出したい",
+      "postFlexible": "インターン／バイト枠"
+    }
   },
   "readiness": {
     "title": "書類・事業計画の準備度",

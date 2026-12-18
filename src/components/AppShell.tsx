@@ -33,7 +33,7 @@ import {
 import { DesktopShell } from "@/layouts/desktop/Shell";
 import { MobileLandscapeShell } from "@/layouts/mobile_landscape/Shell";
 import { MobilePortraitShell } from "@/layouts/mobile_portrait/Shell";
-import { WALLET_CARDS } from "@/lib/lobby/walletCards";
+import { getWalletCard } from "@/lib/lobby/walletCards";
 import { useAppStore, type ScreenId } from "@/store/useAppStore";
 
 export function AppShell() {
@@ -65,6 +65,7 @@ function AppShellMain({
 }) {
   const { t } = useI18n();
   const selectedCategory = useAppStore((s) => s.selectedCategory);
+  const aiQuestIntent = useAppStore((s) => s.aiQuestIntent);
 
   let main;
   switch (screen) {
@@ -81,7 +82,12 @@ function AppShellMain({
       main = <GuestGateScreen />;
       break;
     case "eligibilityFlip":
-      main = <EligibilityFlipScreen />;
+      // Remount per card/intent so flip UI never keeps a previous card's tree.
+      main = (
+        <EligibilityFlipScreen
+          key={`elig-${selectedCategory ?? "none"}-${aiQuestIntent ?? "pick"}`}
+        />
+      );
       break;
     case "readinessDial":
       main = <ReadinessDialScreen />;
@@ -125,7 +131,7 @@ function AppShellMain({
       <p className="font-semibold text-[var(--primary-ink)]">{t("lobby.title")}</p>
       <p className="mt-2">
         {selectedCategory
-          ? t(WALLET_CARDS[selectedCategory].titleKey)
+          ? t(getWalletCard(selectedCategory)?.titleKey ?? "lobby.card01")
           : t("lobby.card01")}
       </p>
     </div>
@@ -150,15 +156,22 @@ function AppShellMain({
   }
 
   return (
-    <div className="relative min-h-[100dvh]" data-testid="app-shell" data-layout={layout}>
-      <TopHud />
-      {framed}
+    <>
+      <div
+        className="relative min-h-[100dvh] min-w-0 overflow-x-hidden"
+        data-testid="app-shell"
+        data-layout={layout}
+      >
+        <TopHud />
+        {framed}
+        <LogoutModal />
+        <MemberLockModal />
+        <GachaModal />
+        <RewardBoxModal />
+        <Toast />
+      </div>
+      {/* Portal-ready HUD chrome — outside overflow clip so FAB never gets trapped. */}
       <FloatingMenu />
-      <LogoutModal />
-      <MemberLockModal />
-      <GachaModal />
-      <RewardBoxModal />
-      <Toast />
-    </div>
+    </>
   );
 }

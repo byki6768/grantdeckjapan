@@ -1,8 +1,9 @@
 import type { TopicKey } from "@/lib/areas/types";
 import type { WalletCardId } from "@/lib/lobby/walletCards";
 
-/** Lobby card → topic keys used for grant matching. */
+/** Lobby card → topic keys used for grant / job matching. */
 export const CARD_TOPICS: Partial<Record<WalletCardId, TopicKey[]>> = {
+  jobs: ["hiring", "business"],
   startup: ["support", "subsidy", "business"],
   it_dx: ["support", "subsidy", "business"],
   foreigner: ["support", "investment", "business"],

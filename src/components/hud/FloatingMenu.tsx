@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useMotionValue } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Award,
   Beaker,
@@ -15,39 +15,78 @@ import {
   Activity,
   X,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { useCardOrder } from "@/hooks/useCardOrder";
 import { useI18n } from "@/hooks/useI18n";
+import { layoutModesForViewport } from "@/hooks/useResolvedLayoutMode";
 import { paperSpring } from "@/lib/motion/presets";
-import { useAppStore, type LayoutMode, type ScreenId } from "@/store/useAppStore";
+import { useAppStore, type ScreenId } from "@/store/useAppStore";
 
-const DRAG_THRESHOLD = 6;
+const DRAG_THRESHOLD = 8;
 const FAB_SIZE = 56;
 const EDGE_GAP = 16;
+const TOP_SAFE = 88;
 
-function readSafeInset(side: "bottom" | "right" | "left"): number {
+type Side = "left" | "right";
+type Pos = { left: number; top: number };
+
+function readSafeInset(side: "bottom" | "right" | "left" | "top"): number {
   if (typeof window === "undefined") return 0;
   const probe = document.createElement("div");
   probe.style.cssText = `position:fixed;visibility:hidden;padding-${side}:env(safe-area-inset-${side},0px);`;
   document.body.appendChild(probe);
-  const value = parseFloat(getComputedStyle(probe).getPropertyValue(`padding-${side}`)) || 0;
+  const value =
+    parseFloat(getComputedStyle(probe).getPropertyValue(`padding-${side}`)) || 0;
   probe.remove();
   return value;
 }
 
-function snapX(side: "left" | "right", width: number): number {
-  const safeLeft = readSafeInset("left");
-  const safeRight = readSafeInset("right");
-  return side === "right"
-    ? width - FAB_SIZE - EDGE_GAP - safeRight
-    : EDGE_GAP + safeLeft;
+function viewportSize() {
+  const vv = window.visualViewport;
+  return {
+    width: Math.round(vv?.width ?? window.innerWidth),
+    height: Math.round(vv?.height ?? window.innerHeight),
+  };
 }
 
-function snapY(rawY: number, height: number): number {
-  const safeBottom = readSafeInset("bottom");
-  const minY = 88;
-  const maxY = height - FAB_SIZE - EDGE_GAP - Math.max(safeBottom, 12);
-  return Math.min(maxY, Math.max(minY, rawY));
+function clampPos(left: number, top: number): Pos {
+  const { width, height } = viewportSize();
+  const safeLeft = readSafeInset("left");
+  const safeRight = readSafeInset("right");
+  const safeBottom = Math.max(readSafeInset("bottom"), 12);
+  const minX = EDGE_GAP + safeLeft;
+  const maxX = Math.max(minX, width - FAB_SIZE - EDGE_GAP - safeRight);
+  const minY = TOP_SAFE + readSafeInset("top");
+  const maxY = Math.max(minY, height - FAB_SIZE - EDGE_GAP - safeBottom);
+  return {
+    left: Math.min(Math.max(minX, left), maxX),
+    top: Math.min(Math.max(minY, top), maxY),
+  };
+}
+
+function snapToSide(pos: Pos): { pos: Pos; side: Side } {
+  const { width } = viewportSize();
+  const side: Side = pos.left + FAB_SIZE / 2 > width / 2 ? "right" : "left";
+  const safeLeft = readSafeInset("left");
+  const safeRight = readSafeInset("right");
+  const minX = EDGE_GAP + safeLeft;
+  const maxX = Math.max(minX, width - FAB_SIZE - EDGE_GAP - safeRight);
+  return {
+    side,
+    pos: clampPos(side === "right" ? maxX : minX, pos.top),
+  };
+}
+
+function defaultPos(side: Side): Pos {
+  const { height } = viewportSize();
+  const safeBottom = Math.max(readSafeInset("bottom"), 12);
+  const top = height - FAB_SIZE - EDGE_GAP - safeBottom - 24;
+  return snapToSide({ left: side === "right" ? 9999 : 0, top }).pos;
 }
 
 export function FloatingMenu() {
@@ -62,35 +101,52 @@ export function FloatingMenu() {
   const { resetOrder } = useCardOrder();
 
   const [expanded, setExpanded] = useState(false);
-  const [side, setSide] = useState<"left" | "right">("right");
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const draggedRef = useRef(false);
-  const originRef = useRef({ x: 0, y: 0 });
+  const [side, setSide] = useState<Side>("right");
+  const [pos, setPos] = useState<Pos>({ left: 0, top: 0 });
+  const [dragging, setDragging] = useState(false);
+  const [ready, setReady] = useState(false);
 
-  const hidden = ["intro", "login", "signup", "guestGate"].includes(screen);
+  const posRef = useRef<Pos>({ left: 0, top: 0 });
+  const pointerIdRef = useRef<number | null>(null);
+  const dragOriginRef = useRef({ x: 0, y: 0, left: 0, top: 0 });
+  const movedRef = useRef(false);
+  const suppressClickRef = useRef(false);
+
+  // Intro / auth only — keep FAB on guestGate so navigation never dead-ends.
+  const hidden = ["intro", "login", "signup"].includes(screen);
 
   useEffect(() => {
-    const place = () => {
-      const width = window.innerWidth;
-      const height = window.innerHeight;
-      x.set(snapX(side, width));
-      y.set(snapY(height - FAB_SIZE - 96, height));
+    if (hidden) {
+      setReady(false);
+      return;
+    }
+    const next = defaultPos("right");
+    posRef.current = next;
+    setPos(next);
+    setSide("right");
+    setReady(true);
+
+    const onResize = () => {
+      const snapped = snapToSide(clampPos(posRef.current.left, posRef.current.top));
+      posRef.current = snapped.pos;
+      setPos(snapped.pos);
+      setSide(snapped.side);
     };
-    place();
-    window.addEventListener("resize", place);
-    window.addEventListener("orientationchange", place);
+    window.addEventListener("resize", onResize);
+    window.addEventListener("orientationchange", onResize);
+    window.visualViewport?.addEventListener("resize", onResize);
     return () => {
-      window.removeEventListener("resize", place);
-      window.removeEventListener("orientationchange", place);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("orientationchange", onResize);
+      window.visualViewport?.removeEventListener("resize", onResize);
     };
-  }, [side, x, y]);
+  }, [hidden]);
 
   useEffect(() => {
     setExpanded(false);
   }, [screen]);
 
-  if (hidden) return null;
+  if (hidden || !ready) return null;
 
   const openMyInfo = () => {
     setExpanded(false);
@@ -107,80 +163,147 @@ export function FloatingMenu() {
   };
 
   const cycleLayout = () => {
-    const order: LayoutMode[] = ["auto", "portrait", "landscape", "desktop"];
-    const next = order[(order.indexOf(layoutMode) + 1) % order.length];
+    const { width, height } = viewportSize();
+    const order = layoutModesForViewport(width, height);
+    const idx = order.indexOf(layoutMode);
+    const next = order[(idx >= 0 ? idx + 1 : 0) % order.length];
     setLayoutMode(next);
   };
 
   const toggleExpanded = () => {
-    if (draggedRef.current) {
-      draggedRef.current = false;
-      return;
-    }
     registerMenuTap();
     setExpanded((value) => !value);
+  };
+
+  const onFabPointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    pointerIdRef.current = event.pointerId;
+    movedRef.current = false;
+    suppressClickRef.current = false;
+    dragOriginRef.current = {
+      x: event.clientX,
+      y: event.clientY,
+      left: posRef.current.left,
+      top: posRef.current.top,
+    };
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      /* optional */
+    }
+  };
+
+  const onFabPointerMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (pointerIdRef.current !== event.pointerId) return;
+    const dx = event.clientX - dragOriginRef.current.x;
+    const dy = event.clientY - dragOriginRef.current.y;
+    if (!movedRef.current && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+
+    if (!movedRef.current) {
+      movedRef.current = true;
+      suppressClickRef.current = true;
+      setDragging(true);
+      setExpanded(false);
+    }
+
+    const next = clampPos(
+      dragOriginRef.current.left + dx,
+      dragOriginRef.current.top + dy,
+    );
+    posRef.current = next;
+    setPos(next);
+  };
+
+  const onFabPointerUp = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (pointerIdRef.current !== event.pointerId) return;
+    try {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    } catch {
+      /* optional */
+    }
+    pointerIdRef.current = null;
+
+    if (movedRef.current) {
+      const snapped = snapToSide(posRef.current);
+      posRef.current = snapped.pos;
+      setPos(snapped.pos);
+      setSide(snapped.side);
+      setDragging(false);
+      movedRef.current = false;
+      return;
+    }
+
+    setDragging(false);
+  };
+
+  const onFabClick = () => {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false;
+      return;
+    }
+    toggleExpanded();
   };
 
   const items = [
     {
       key: "lobby",
       label: t("nav.lobby"),
-      icon: <Home size={16} />,
-      onTap: () => go("lobby"),
+      icon: <Home size={16} aria-hidden className="pointer-events-none" />,
+      onClick: () => go("lobby"),
     },
     {
       key: "lang",
       label: t("nav.language"),
-      icon: <Languages size={16} />,
-      onTap: () => cycleLang(),
+      icon: <Languages size={16} aria-hidden className="pointer-events-none" />,
+      onClick: () => cycleLang(),
     },
     {
       key: "layout",
       label: `${t("nav.layout")}: ${t(`layout.${layoutMode}`)}`,
-      icon: <LayoutTemplate size={16} />,
-      onTap: cycleLayout,
+      icon: <LayoutTemplate size={16} aria-hidden className="pointer-events-none" />,
+      onClick: cycleLayout,
     },
     {
       key: "passport",
       label: t("nav.grantPassport"),
-      icon: <FolderKanban size={16} />,
-      onTap: () => go("grantPassport"),
+      icon: <FolderKanban size={16} aria-hidden className="pointer-events-none" />,
+      onClick: () => go("grantPassport"),
     },
     {
       key: "badges",
       label: t("nav.badges"),
-      icon: <Award size={16} />,
-      onTap: () => go("badges"),
+      icon: <Award size={16} aria-hidden className="pointer-events-none" />,
+      onClick: () => go("badges"),
     },
     {
       key: "myInfo",
       label: t("nav.myInfo"),
-      icon: <Lock size={16} />,
-      onTap: openMyInfo,
+      icon: <Lock size={16} aria-hidden className="pointer-events-none" />,
+      onClick: openMyInfo,
     },
     {
       key: "myPage",
       label: t("nav.myPage"),
-      icon: <UserRound size={16} />,
-      onTap: () => go("myPage"),
+      icon: <UserRound size={16} aria-hidden className="pointer-events-none" />,
+      onClick: () => go("myPage"),
     },
     {
       key: "status",
       label: t("nav.systemStatus"),
-      icon: <Activity size={16} />,
-      onTap: () => go("systemStatus"),
+      icon: <Activity size={16} aria-hidden className="pointer-events-none" />,
+      onClick: () => go("systemStatus"),
     },
     {
       key: "lab",
       label: t("nav.animationLab"),
-      icon: <Beaker size={16} />,
-      onTap: () => go("animationLab"),
+      icon: <Beaker size={16} aria-hidden className="pointer-events-none" />,
+      onClick: () => go("animationLab"),
     },
     {
       key: "reset",
       label: t("nav.resetOrder"),
-      icon: <RotateCcw size={16} />,
-      onTap: () => {
+      icon: <RotateCcw size={16} aria-hidden className="pointer-events-none" />,
+      onClick: () => {
         resetOrder();
         setExpanded(false);
       },
@@ -188,47 +311,48 @@ export function FloatingMenu() {
   ];
 
   return (
-    <motion.div
-      className="fixed left-0 top-0 z-50"
-      style={{ x, y, touchAction: "none" }}
-      drag
-      dragMomentum={false}
-      dragElastic={0.12}
-      onDragStart={() => {
-        draggedRef.current = false;
-        originRef.current = { x: x.get(), y: y.get() };
-      }}
-      onDrag={() => {
-        const dx = Math.abs(x.get() - originRef.current.x);
-        const dy = Math.abs(y.get() - originRef.current.y);
-        if (dx > DRAG_THRESHOLD || dy > DRAG_THRESHOLD) {
-          draggedRef.current = true;
-          if (expanded) setExpanded(false);
-        }
-      }}
-      onDragEnd={() => {
-        const width = window.innerWidth;
-        const height = window.innerHeight;
-        const nextSide = x.get() + FAB_SIZE / 2 > width / 2 ? "right" : "left";
-        setSide(nextSide);
-        x.set(snapX(nextSide, width));
-        y.set(snapY(y.get(), height));
-      }}
-      data-testid="floating-menu"
-    >
+    <>
+      <AnimatePresence>
+        {expanded ? (
+          <motion.button
+            key="fab-backdrop"
+            type="button"
+            aria-label="Close menu"
+            className="fixed inset-0 z-[60] cursor-default bg-black/20"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            data-testid="floating-menu-backdrop"
+            onClick={() => setExpanded(false)}
+          />
+        ) : null}
+      </AnimatePresence>
+
       <div
-        className={`flex flex-col gap-2 ${side === "right" ? "items-end" : "items-start"}`}
+        className="fixed z-[70]"
+        style={{
+          left: pos.left,
+          top: pos.top,
+          width: FAB_SIZE,
+          height: FAB_SIZE,
+        }}
+        data-testid="floating-menu"
+        data-side={side}
+        data-expanded={expanded ? "true" : "false"}
       >
         <AnimatePresence>
           {expanded ? (
             <motion.div
               key="menu-stack"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 8 }}
-              className={`flex max-h-[min(58vh,360px)] flex-col gap-2 overflow-y-auto overscroll-contain pr-1 ${
-                side === "right" ? "items-end" : "items-start"
+              initial={{ opacity: 0, y: 10, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 8, scale: 0.98 }}
+              transition={paperSpring}
+              className={`absolute bottom-[calc(100%+10px)] flex max-h-[min(52dvh,360px)] w-max flex-col gap-2 overflow-y-auto overscroll-contain ${
+                side === "right" ? "right-0 items-end" : "left-0 items-start"
               }`}
+              data-testid="floating-menu-stack"
             >
               {items.map((item, index) => (
                 <motion.button
@@ -237,31 +361,45 @@ export function FloatingMenu() {
                   initial={{ opacity: 0, x: side === "right" ? 12 : -12 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: side === "right" ? 12 : -12 }}
-                  transition={{ ...paperSpring, delay: index * 0.03 }}
-                  className="inline-flex min-h-11 shrink-0 touch-manipulation items-center gap-2 rounded-full border border-black/5 bg-white px-3 text-xs font-semibold text-[var(--primary-ink)] shadow-[0_10px_28px_rgba(30,41,59,0.06)]"
+                  transition={{ ...paperSpring, delay: index * 0.02 }}
+                  className="inline-flex min-h-11 max-w-[min(78vw,240px)] shrink-0 touch-manipulation items-center gap-2 rounded-full border border-black/5 bg-white px-3.5 text-xs font-semibold text-[var(--primary-ink)] shadow-[0_10px_28px_rgba(30,41,59,0.12)]"
                   data-testid={`floating-menu-${item.key}`}
-                  onTap={item.onTap}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    item.onClick();
+                  }}
                 >
                   {item.icon}
-                  <span className="max-w-[160px] truncate">{item.label}</span>
+                  <span className="truncate">{item.label}</span>
                 </motion.button>
               ))}
             </motion.div>
           ) : null}
         </AnimatePresence>
 
-        <motion.button
+        <button
           type="button"
-          className="inline-flex h-14 w-14 touch-manipulation items-center justify-center rounded-full bg-[var(--primary-ink)] text-white shadow-[0_10px_28px_rgba(30,41,59,0.16)]"
+          className={`relative z-[1] inline-flex h-14 w-14 touch-manipulation items-center justify-center rounded-full bg-[var(--primary-ink)] text-white shadow-[0_12px_32px_rgba(15,23,42,0.28)] transition-transform active:scale-95 ${
+            dragging ? "cursor-grabbing" : "cursor-grab"
+          }`}
+          style={{ touchAction: "none", WebkitTapHighlightColor: "transparent" }}
           aria-expanded={expanded}
           aria-label={expanded ? "Close menu" : "Open menu"}
           data-testid="floating-menu-toggle"
-          whileTap={{ scale: 0.94 }}
-          onTap={toggleExpanded}
+          onPointerDown={onFabPointerDown}
+          onPointerMove={onFabPointerMove}
+          onPointerUp={onFabPointerUp}
+          onPointerCancel={onFabPointerUp}
+          onClick={onFabClick}
         >
-          {expanded ? <X size={20} /> : <Menu size={20} />}
-        </motion.button>
+          {expanded ? (
+            <X size={20} aria-hidden className="pointer-events-none" />
+          ) : (
+            <Menu size={20} aria-hidden className="pointer-events-none" />
+          )}
+        </button>
       </div>
-    </motion.div>
+    </>
   );
 }

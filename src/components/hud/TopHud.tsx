@@ -7,7 +7,8 @@ import { useI18n } from "@/hooks/useI18n";
 import { paperSpring } from "@/lib/motion/presets";
 import { useAppStore } from "@/store/useAppStore";
 
-const LANG_LABEL = { ja: "日", en: "EN", ko: "한" } as const;
+/** Show the *next* language to switch into (ja→En, en→Ko, ko→Ja). */
+const LANG_NEXT_LABEL = { ja: "En", en: "Ko", ko: "Ja" } as const;
 
 export function TopHud() {
   const { t, lang, cycleLang } = useI18n();
@@ -44,7 +45,7 @@ export function TopHud() {
 
   return (
     <header
-      className="sticky top-0 z-30 flex items-center gap-2 border-b border-black/5 bg-[color-mix(in_srgb,var(--canvas)_88%,white)] px-3 py-2 backdrop-blur-md"
+      className="sticky top-0 z-30 flex min-w-0 items-center gap-1.5 border-b border-black/5 bg-[color-mix(in_srgb,var(--canvas)_88%,white)] px-2 py-2 backdrop-blur-md sm:gap-2 sm:px-3"
       data-testid="top-hud"
     >
       <button
@@ -54,7 +55,7 @@ export function TopHud() {
         aria-label={t("nav.language")}
         data-testid="lang-cycle"
       >
-        {LANG_LABEL[lang]}
+        {LANG_NEXT_LABEL[lang]}
       </button>
 
       <div className="min-w-0 flex-1">
@@ -79,18 +80,18 @@ export function TopHud() {
         </div>
       </div>
 
-      <div className="relative">
+      <div className="relative shrink-0">
         <div
-          className="inline-flex min-h-11 items-center gap-1 rounded-full border border-black/5 bg-white px-3 text-xs font-semibold text-[var(--primary-ink)]"
+          className="inline-flex min-h-11 max-w-[7.5rem] items-center gap-1 truncate rounded-full border border-black/5 bg-white px-2.5 text-xs font-semibold text-[var(--primary-ink)] sm:max-w-none sm:px-3"
           data-testid="saved-pocket"
         >
-          {t("nav.savedPocket")}
+          <span className="truncate">{t("nav.savedPocket")}</span>
           <AnimatePresence mode="popLayout">
             <motion.span
               key={savedGrants.length}
               initial={{ scale: 0.7, opacity: 0.4 }}
               animate={{ scale: 1, opacity: 1 }}
-              className="inline-flex min-h-6 min-w-6 items-center justify-center rounded-full bg-[var(--stamp-gold)]/15 text-[var(--stamp-gold)]"
+              className="inline-flex min-h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-[var(--stamp-gold)]/15 text-[var(--stamp-gold)]"
             >
               {savedGrants.length}
             </motion.span>

@@ -3,23 +3,26 @@
 import { useCallback } from "react";
 import {
   DEFAULT_CARD_ORDER,
+  sanitizeCardOrder,
   type WalletCardId,
 } from "@/lib/lobby/walletCards";
 import { useAppStore } from "@/store/useAppStore";
 
 export function useCardOrder() {
-  const cardOrder = useAppStore((s) => s.cardOrder);
+  const rawOrder = useAppStore((s) => s.cardOrder);
   const setCardOrder = useAppStore((s) => s.setCardOrder);
   const incrementReorderCount = useAppStore((s) => s.incrementReorderCount);
   const resetReorderCount = useAppStore((s) => s.resetReorderCount);
+  const cardOrder = sanitizeCardOrder(rawOrder);
 
   const reorder = useCallback(
     (next: WalletCardId[]) => {
-      const prev = useAppStore.getState().cardOrder;
+      const prev = sanitizeCardOrder(useAppStore.getState().cardOrder);
+      const sanitized = sanitizeCardOrder(next);
       const changed =
-        next.length === prev.length &&
-        next.some((id, index) => id !== prev[index]);
-      setCardOrder(next);
+        sanitized.length === prev.length &&
+        sanitized.some((id, index) => id !== prev[index]);
+      setCardOrder(sanitized);
       if (changed) incrementReorderCount();
     },
     [incrementReorderCount, setCardOrder],

@@ -5,14 +5,14 @@ import { useEffect, useMemo, useState } from "react";
 import { useI18n } from "@/hooks/useI18n";
 import {
   GACHA_POOL,
-  WALLET_CARDS,
+  getWalletCard,
   type WalletCardId,
 } from "@/lib/lobby/walletCards";
 import { gachaDelayMs, revealSpring } from "@/lib/motion/presets";
 import { useAppStore } from "@/store/useAppStore";
 
 export function GachaModal() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const open = useAppStore((s) => s.gachaOpen);
   const setGachaOpen = useAppStore((s) => s.setGachaOpen);
   const setSelectedCategory = useAppStore((s) => s.setSelectedCategory);
@@ -60,7 +60,14 @@ export function GachaModal() {
   }, [open, unlockBadgeWithReward]);
 
   const active = result ?? highlight;
-  const card = WALLET_CARDS[active];
+  const card = getWalletCard(active);
+  const subtitle = card
+    ? lang === "en"
+      ? card.subtitleEn
+      : lang === "ko"
+        ? card.subtitleKo
+        : card.subtitleJa
+    : "";
 
   return (
     <AnimatePresence>
@@ -89,16 +96,20 @@ export function GachaModal() {
               key={active}
               className="mt-6 rounded-2xl p-5 text-white"
               style={{
-                backgroundImage: `linear-gradient(135deg, ${card.gradientFrom}, ${card.gradientTo})`,
+                backgroundImage: card
+                  ? `linear-gradient(135deg, ${card.gradientFrom}, ${card.gradientTo})`
+                  : "linear-gradient(135deg,#0D9488,#0F766E)",
               }}
               animate={result ? { scale: [0.9, 1.08, 1] } : { scale: 1 }}
               transition={revealSpring}
             >
               <p className="text-xs uppercase tracking-[0.18em] text-white/70">
-                {card.seal}
+                {card?.seal ?? "MATCH"}
               </p>
-              <p className="mt-2 text-2xl font-semibold">{t(card.titleKey)}</p>
-              <p className="mt-1 text-sm text-white/80">{card.subtitleJa}</p>
+              <p className="mt-2 text-2xl font-semibold">
+                {t(card?.titleKey ?? "lobby.card01")}
+              </p>
+              <p className="mt-1 text-sm text-white/80">{subtitle}</p>
             </motion.div>
 
             <div className="mt-6 flex flex-col gap-2">

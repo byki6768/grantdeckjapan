@@ -75,8 +75,29 @@ function localRank(grants: MockGrant[], input: QuestMatchInput): MockGrant[] {
     .map((grant) => {
       let score = 50;
       if (input.category && grant.category === input.category) score += 20;
+      if (input.category === "jobs") {
+        if (grant.topicKeys?.includes("hiring")) score += 18;
+        if (grant.category === "employment") score += 8;
+        const blob = `${grant.titleJa}${grant.summaryJa}`;
+        if (
+          blob.includes("説明会") ||
+          blob.includes("フェア") ||
+          blob.includes("Fair") ||
+          blob.includes("Expo") ||
+          blob.includes("박람") ||
+          blob.includes("설명회")
+        ) {
+          score += 12;
+        }
+      }
       if (input.foreignerFocus && grant.foreignerEligible) score += 15;
-      if (input.readiness < 40 && grant.maxAmountJpy <= 3_000_000) score += 10;
+      if (
+        input.category !== "jobs" &&
+        input.readiness < 40 &&
+        grant.maxAmountJpy <= 3_000_000
+      ) {
+        score += 10;
+      }
       if (input.readiness >= 70 && grant.maxAmountJpy >= 3_000_000) score += 8;
       if (
         !input.nationwide &&
