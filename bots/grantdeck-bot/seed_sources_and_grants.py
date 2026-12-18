@@ -13,7 +13,8 @@ SOURCES = [
         "source_key": "jgrants_portal",
         "name": "J-Grants Portal",
         "adapter_type": "html",
-        "target_url": "https://www.jgrants-portal.go.jp/",
+        # robots.txt allows only /index.html (Disallow: /)
+        "target_url": "https://www.jgrants-portal.go.jp/index.html",
         "permission_status": "APPROVED",
         "target_apps": ["grantdeck"],
         "crawl_interval_hours": 24,

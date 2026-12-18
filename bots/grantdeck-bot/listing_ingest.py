@@ -199,6 +199,23 @@ def main() -> int:
         result = fetcher.fetch(listing_url)
         fetched += 1
 
+        # Permanent robots blocks are policy, not transient failures — defer gently
+        # without burning the ≤6/day retry budget.
+        if result.reason == "robots_disallow":
+            errors.append(f"{source['source_key']}:robots_disallow")
+            nxt = schedule_after_success(interval_h, now=now)
+            sb.table("crawl_sources").update(
+                {
+                    "next_crawl_at": nxt.isoformat(),
+                    "updated_at": now.isoformat(),
+                }
+            ).eq("id", source["id"]).execute()
+            print(
+                f"[listing_ingest] robots disallow {source['source_key']} — "
+                f"deferred to {nxt.isoformat()} (no fail budget used)"
+            )
+            continue
+
         if result.failed or result.skipped or result.status_code >= 400:
             errors.append(
                 f"{source['source_key']}:{result.reason or result.status_code}"
