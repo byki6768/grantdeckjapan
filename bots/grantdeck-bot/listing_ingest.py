@@ -141,7 +141,7 @@ def main() -> int:
         sb.table("crawl_sources")
         .select(
             "id,source_key,name,target_url,crawl_interval_hours,prefecture_code,"
-            "tokyo_area_code,default_topic_keys,etag,host,priority,"
+            "tokyo_area_code,default_topic_keys,host,priority,"
             "fail_count_day,fail_window_start"
         )
         .contains("target_apps", ["grantdeck"])
@@ -339,4 +339,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except Exception as exc:  # noqa: BLE001 — never crash the hourly Action
+        print(f"[listing_ingest] fatal: {exc}")
+        raise SystemExit(0) from exc
