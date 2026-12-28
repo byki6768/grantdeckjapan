@@ -118,7 +118,7 @@
       },
       "jobs": {
         "title": "採用・求人プロファイル",
-        "subtitle": "求職／求人の立場と働き方を選んでください。合同説明会も対象です。"
+        "subtitle": "求職／求人の立場と働き方を選んでください。"
       },
       "ai": {
         "title": "AIマッチ・プロファイル",
@@ -130,7 +130,7 @@
       },
       "aiSeeking": {
         "title": "求職者プロファイル",
-        "subtitle": "働き方・在留・経験に合う求人／説明会を探すための要件です。"
+        "subtitle": "働き方・在留・経験に合う求人を探すための要件です。"
       },
       "aiHiring": {
         "title": "求人側プロファイル",
@@ -347,5 +347,52 @@
     "error": "エラーが発生しました",
     "close": "閉じる",
     "level": "Lv"
+  },
+  "jobs": {
+    "title": "求人情報",
+    "subtitle": "企業の公式採用ページから集めた日本の求人です。",
+    "hiringSubtitle": "他社の募集条件を参考にできる求人一覧です。",
+    "back": "戻る",
+    "backToList": "一覧に戻る",
+    "filters": "絞り込み",
+    "prefecture": "都道府県",
+    "employment": "雇用形態",
+    "salary": "給与形態",
+    "all": "すべて",
+    "remoteOnly": "リモート可のみ",
+    "remote": "リモート可",
+    "reset": "条件をクリア",
+    "count": "{count}件",
+    "loading": "求人を読み込んでいます…",
+    "empty": "現在掲載中の求人はありません。",
+    "emptyHint": "求人は少しずつ収集しています。しばらくしてからご確認ください。",
+    "noMatch": "条件に合う求人がありません。",
+    "error": "求人を読み込めませんでした。",
+    "retry": "再読み込み",
+    "more": "もっと見る",
+    "salaryUnknown": "給与は募集要項をご確認ください",
+    "locationUnknown": "勤務地は募集要項をご確認ください",
+    "location": "勤務地",
+    "pay": "給与",
+    "deadline": "応募締切",
+    "listed": "掲載日",
+    "about": "募集内容",
+    "apply": "公式サイトで応募する",
+    "applyNote": "応募は企業の公式採用ページで行います。新しいタブで開きます。",
+    "selectHint": "求人を選ぶと詳細が表示されます。",
+    "mock": "サンプル表示中",
+    "employmentType": {
+      "full_time": "正社員",
+      "contract": "契約・業務委託",
+      "part_time": "パート・アルバイト",
+      "intern": "インターン",
+      "other": "その他"
+    },
+    "salaryType": {
+      "annual": "年収",
+      "monthly": "月給",
+      "daily": "日給",
+      "hourly": "時給"
+    }
   }
 }

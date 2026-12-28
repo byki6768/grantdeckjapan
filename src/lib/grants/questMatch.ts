@@ -128,6 +128,10 @@ function localRank(grants: MockGrant[], input: QuestMatchInput): MockGrant[] {
 }
 
 export async function matchGrantsLocally(input: QuestMatchInput) {
+  // Jobs are served from the dedicated jobs table via /api/jobs.
+  if (input.category === "jobs") {
+    return { grants: [] as MockGrant[], mode: "live" as const };
+  }
   const live = await loadLiveGrants(input);
   const base =
     live ??

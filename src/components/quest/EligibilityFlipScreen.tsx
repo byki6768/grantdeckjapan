@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useI18n } from "@/hooks/useI18n";
 import {
+  effectiveQuestCategory,
   resolveEligibilityProfile,
   type EligibilityFlipDef,
 } from "@/lib/eligibility/profilesByCategory";
@@ -193,7 +194,8 @@ export function EligibilityFlipScreen() {
         data-testid="eligibility-continue"
         onClick={() => {
           showToast(t("eligibility.saved"));
-          setScreen("readinessDial");
+          const isJobs = effectiveQuestCategory(selectedCategory, aiQuestIntent) === "jobs";
+          setScreen(isJobs ? "jobs" : "readinessDial");
         }}
       >
         {t("common.continue")}

@@ -37,7 +37,7 @@ Fonts: Plus Jakarta Sans + Noto Sans JP; Pretendard fallback for Korean.
 
 ## Screen state machine
 
-`intro → lobby → login | signup | guestGate → eligibilityFlip → readinessDial → aiLoading → swipeDeck → grantReport → myInfoGate → myInfo | myPage | grantPassport | badges | systemStatus | animationLab`
+`intro → lobby → login | signup | guestGate → eligibilityFlip → readinessDial → aiLoading → swipeDeck → grantReport | jobs → myInfoGate → myInfo | myPage | grantPassport | badges | systemStatus | animationLab`
 
 <!-- BEGIN:nextjs-agent-rules -->
 

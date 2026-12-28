@@ -13,6 +13,7 @@ import { FloatingMenu } from "@/components/hud/FloatingMenu";
 import { LogoutModal } from "@/components/hud/LogoutModal";
 import { MemberLockModal } from "@/components/hud/MemberLockModal";
 import { IntroScreen } from "@/components/intro/IntroScreen";
+import { JobsScreen } from "@/components/jobs/JobsScreen";
 import { AnimationLab } from "@/components/lab/AnimationLab";
 import { GachaModal } from "@/components/lobby/GachaModal";
 import { LobbyScreen } from "@/components/lobby/LobbyScreen";
@@ -100,6 +101,9 @@ function AppShellMain({
       break;
     case "grantReport":
       main = <GrantReportScreen />;
+      break;
+    case "jobs":
+      main = <JobsScreen layout={layout} />;
       break;
     case "myInfoGate":
       main = <MyInfoGateScreen />;

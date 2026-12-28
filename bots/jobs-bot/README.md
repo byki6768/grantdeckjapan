@@ -55,6 +55,8 @@ python bots/jobs-bot/run_jobs.py --seed
 python bots/jobs-bot/run_jobs.py [--only ats|json_ld]
 ```
 
+`.github/workflows/grantdeck_jobs_ingest.yml` runs the collector once daily at 04:45 JST.
+
 Requires `NEXT_PUBLIC_SUPABASE_URL` (or `SUPABASE_URL`) and `SUPABASE_SERVICE_ROLE_KEY`.
 
 ## Sources

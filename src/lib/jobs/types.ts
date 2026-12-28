@@ -72,6 +72,47 @@ export interface JobCrawlLog {
   executed_at: string;
 }
 
+/** Fields exposed to the app. */
+export type JobListing = Pick<
+  Job,
+  | "id"
+  | "company_name"
+  | "title"
+  | "location_raw"
+  | "prefecture"
+  | "city"
+  | "is_remote"
+  | "salary_type"
+  | "salary_min"
+  | "salary_max"
+  | "salary_currency"
+  | "employment_type"
+  | "description"
+  | "summary_en"
+  | "summary_ko"
+  | "apply_url"
+  | "valid_through"
+  | "created_at"
+>;
+
+export interface JobsResponse {
+  ok: boolean;
+  mode: "live" | "mock";
+  jobs: JobListing[];
+  total: number;
+  hasMore: boolean;
+}
+
+export const EMPLOYMENT_TYPES: EmploymentType[] = [
+  "full_time",
+  "contract",
+  "part_time",
+  "intern",
+  "other",
+];
+
+export const SALARY_TYPES: SalaryType[] = ["annual", "monthly", "daily", "hourly"];
+
 export interface JobFilters {
   prefecture?: string | null;
   employmentType?: EmploymentType | null;
@@ -84,7 +125,8 @@ export function safeApplyUrl(url: string | null | undefined): string | null {
   if (!url) return null;
   try {
     const parsed = new URL(url);
-    return parsed.protocol === "https:" ? parsed.toString() : null;
+    if (parsed.protocol !== "https:" || parsed.username || parsed.password) return null;
+    return parsed.toString();
   } catch {
     return null;
   }

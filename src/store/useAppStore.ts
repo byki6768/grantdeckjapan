@@ -30,6 +30,7 @@ export type ScreenId =
   | "aiLoading"
   | "swipeDeck"
   | "grantReport"
+  | "jobs"
   | "myInfoGate"
   | "myInfo"
   | "myPage"

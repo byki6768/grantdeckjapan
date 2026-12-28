@@ -26,6 +26,11 @@ export function AiLoadingScreen() {
   const questCategory = effectiveQuestCategory(selectedCategory, aiQuestIntent);
 
   useEffect(() => {
+    // Job postings have their own screen and never fall back to grants.
+    if (questCategory === "jobs") {
+      setScreen("jobs");
+      return;
+    }
     let cancelled = false;
     setTimedOut(false);
 

@@ -77,7 +77,7 @@ export async function POST(request: Request) {
     let mode: "gemini" | "live" | "mock" = local.mode;
 
     let usedModel: string | undefined;
-    const gemini = await rankGrantsWithGemini(grants, input);
+    const gemini = input.category === "jobs" ? null : await rankGrantsWithGemini(grants, input);
     if (gemini) {
       const byId = new Map(grants.map((g) => [g.id, g]));
       const ordered = gemini.grantIds

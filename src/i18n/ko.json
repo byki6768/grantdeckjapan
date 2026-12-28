@@ -118,7 +118,7 @@
       },
       "jobs": {
         "title": "채용·구인 프로필",
-        "subtitle": "구직/구인 입장과 근무 형태를 고르세요. 채용 박람회도 포함됩니다."
+        "subtitle": "구직/구인 입장과 근무 형태를 고르세요."
       },
       "ai": {
         "title": "AI 매치 프로필",
@@ -130,7 +130,7 @@
       },
       "aiSeeking": {
         "title": "구직자 프로필",
-        "subtitle": "근무 형태·체류·경력에 맞는 구인/설명회를 찾기 위한 요건입니다."
+        "subtitle": "근무 형태·체류·경력에 맞는 채용 공고를 찾기 위한 요건입니다."
       },
       "aiHiring": {
         "title": "구인 측 프로필",
@@ -347,5 +347,52 @@
     "error": "오류가 발생했습니다",
     "close": "닫기",
     "level": "Lv"
+  },
+  "jobs": {
+    "title": "일본 채용 정보",
+    "subtitle": "기업의 공식 채용 페이지에서 모은 일본 채용 공고입니다.",
+    "hiringSubtitle": "다른 기업의 채용 조건을 참고할 수 있는 공고 목록입니다.",
+    "back": "뒤로",
+    "backToList": "목록으로",
+    "filters": "필터",
+    "prefecture": "도도부현",
+    "employment": "고용 형태",
+    "salary": "급여 유형",
+    "all": "전체",
+    "remoteOnly": "원격 근무만",
+    "remote": "원격 근무",
+    "reset": "필터 초기화",
+    "count": "{count}건",
+    "loading": "채용 공고를 불러오는 중…",
+    "empty": "현재 게시된 채용 공고가 없습니다.",
+    "emptyHint": "공고를 조금씩 수집하고 있습니다. 잠시 후 다시 확인해 주세요.",
+    "noMatch": "조건에 맞는 채용 공고가 없습니다.",
+    "error": "채용 공고를 불러오지 못했습니다.",
+    "retry": "다시 시도",
+    "more": "더 보기",
+    "salaryUnknown": "급여는 공고 원문에서 확인하세요",
+    "locationUnknown": "근무지는 공고 원문에서 확인하세요",
+    "location": "근무지",
+    "pay": "급여",
+    "deadline": "지원 마감",
+    "listed": "게시일",
+    "about": "모집 내용",
+    "apply": "공식 사이트에서 지원하기",
+    "applyNote": "지원은 기업의 공식 채용 페이지에서 진행되며 새 탭으로 열립니다.",
+    "selectHint": "공고를 선택하면 상세 내용이 표시됩니다.",
+    "mock": "샘플 표시 중",
+    "employmentType": {
+      "full_time": "정규직",
+      "contract": "계약직·업무위탁",
+      "part_time": "파트타임·아르바이트",
+      "intern": "인턴",
+      "other": "기타"
+    },
+    "salaryType": {
+      "annual": "연봉",
+      "monthly": "월급",
+      "daily": "일급",
+      "hourly": "시급"
+    }
   }
 }

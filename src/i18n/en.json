@@ -118,7 +118,7 @@
       },
       "jobs": {
         "title": "Jobs & hiring profile",
-        "subtitle": "Seeking or hiring — includes regional job fairs."
+        "subtitle": "Choose whether you are seeking or hiring, and your work style."
       },
       "ai": {
         "title": "AI match profile",
@@ -130,7 +130,7 @@
       },
       "aiSeeking": {
         "title": "Job seeker profile",
-        "subtitle": "Work style and status for openings and career fairs."
+        "subtitle": "Work style and status for finding openings."
       },
       "aiHiring": {
         "title": "Employer hiring profile",
@@ -347,5 +347,52 @@
     "error": "Something went wrong",
     "close": "Close",
     "level": "Lv"
+  },
+  "jobs": {
+    "title": "Jobs in Japan",
+    "subtitle": "Openings collected from companies' official career pages.",
+    "hiringSubtitle": "Browse current openings to compare hiring terms.",
+    "back": "Back",
+    "backToList": "Back to list",
+    "filters": "Filters",
+    "prefecture": "Prefecture",
+    "employment": "Employment type",
+    "salary": "Pay type",
+    "all": "All",
+    "remoteOnly": "Remote only",
+    "remote": "Remote",
+    "reset": "Clear filters",
+    "count": "{count} openings",
+    "loading": "Loading jobs…",
+    "empty": "No openings are listed right now.",
+    "emptyHint": "We collect openings gradually. Please check back later.",
+    "noMatch": "No openings match these filters.",
+    "error": "Couldn't load jobs.",
+    "retry": "Try again",
+    "more": "Show more",
+    "salaryUnknown": "See the posting for pay",
+    "locationUnknown": "See the posting for location",
+    "location": "Location",
+    "pay": "Pay",
+    "deadline": "Apply by",
+    "listed": "Listed",
+    "about": "About this role",
+    "apply": "Apply on official site",
+    "applyNote": "Applications happen on the company's official career page, which opens in a new tab.",
+    "selectHint": "Select an opening to see the details.",
+    "mock": "Showing samples",
+    "employmentType": {
+      "full_time": "Full-time",
+      "contract": "Contract",
+      "part_time": "Part-time",
+      "intern": "Internship",
+      "other": "Other"
+    },
+    "salaryType": {
+      "annual": "Annual",
+      "monthly": "Monthly",
+      "daily": "Daily",
+      "hourly": "Hourly"
+    }
   }
 }
