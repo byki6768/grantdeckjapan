@@ -8,7 +8,7 @@ alwaysApply: true
 ## Shared Supabase Hub
 - One project with Pick-N-Go Tokyo and DropWallet Japan.
 - Shared tables: `tokyo_areas`, `app_users`, `crawl_sources`, `crawl_logs`, `unsplash_photo_cache`, RPC `award_user_xp`.
-- GrantDeck-owned: `grants`, `grant_revisions`, `user_grant_passports`, `user_my_info_vault`.
+- GrantDeck-owned: `grants`, `grant_revisions`, `user_grant_passports`, `user_my_info_vault`, `job_crawl_sources`, `jobs`, `job_crawl_logs`.
 - NEVER drop/migrate/break: `events`, `saved_routes`, `drops`, `drop_user_reports`, `user_drop_passports`.
 - Filter crawls with `'grantdeck' = ANY(target_apps)` and `target_app = 'grantdeck'`.
 
@@ -31,7 +31,9 @@ alwaysApply: true
 - Hard ≤45 Unsplash API calls / rolling hour.
 
 ## Crawl / APIs (30-day corpus, not realtime)
+- Nonprofit app: put minimal burden on data sources and collect sustainably over the long term. Enforce limits in code.
 - Never hammer official sites, Gemini, or Unsplash.
+- Jobs collector lives in `bots/jobs-bot/` with its own stricter, non-relaxable policy.
 - J-Grants ≤10 req/s ceiling applied to all official hosts; operate ≥60s between any requests + same-host jitter; tiny hourly batches.
 - On collection failure: ≤6 retries / UTC day, ≥1 hour apart.
 

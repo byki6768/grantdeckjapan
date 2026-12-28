@@ -1,0 +1,8 @@
+[
+  {"company_name": "Sony Interactive Entertainment", "source_type": "greenhouse", "target_identifier": "siei"},
+  {"company_name": "Mujin", "source_type": "lever", "target_identifier": "mujininc"},
+  {"company_name": "Appier", "source_type": "greenhouse", "target_identifier": "appier"},
+  {"company_name": "Contentsquare", "source_type": "lever", "target_identifier": "contentsquare"},
+  {"company_name": "PayPay Securities", "source_type": "greenhouse", "target_identifier": "paypaysec"},
+  {"company_name": "Xsolla", "source_type": "lever", "target_identifier": "xsolla"}
+]

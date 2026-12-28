@@ -1,0 +1,72 @@
+{
+  "greenhouse": {
+    "jobs": [
+      {
+        "id": 1001,
+        "title": "ソフトウェアエンジニア",
+        "location": {"name": "東京都品川区"},
+        "offices": [{"name": "Tokyo", "location": "Tokyo, Japan"}],
+        "metadata": [{"name": "Employment Type", "value": "Full-time"}],
+        "absolute_url": "https://boards.greenhouse.io/example/jobs/1001?gh_jid=1001",
+        "content": "&lt;p&gt;年収600万円〜900万円&lt;/p&gt;&lt;p&gt;プロダクト開発を担当します。&lt;/p&gt;"
+      },
+      {
+        "id": 1002,
+        "title": "Designer",
+        "location": {"name": "London, UK"},
+        "absolute_url": "https://boards.greenhouse.io/example/jobs/1002",
+        "content": "&lt;p&gt;Works with our Japan team.&lt;/p&gt;"
+      }
+    ]
+  },
+  "lever": [
+    {
+      "id": "lv-2001",
+      "text": "Robotics Engineer",
+      "country": "JP",
+      "workplaceType": "hybrid",
+      "categories": {"location": "Tokyo, Japan", "commitment": "Full-time"},
+      "hostedUrl": "https://jobs.lever.co/example/lv-2001",
+      "applyUrl": "https://jobs.lever.co/example/lv-2001/apply",
+      "descriptionPlain": "Build robotics software.",
+      "salaryRange": {"min": 8000000, "max": 12000000, "currency": "JPY", "interval": "per-year-salary"}
+    },
+    {
+      "id": "lv-2002",
+      "text": "Sales",
+      "country": "US",
+      "categories": {"location": "Remote", "commitment": "Full-time"},
+      "hostedUrl": "https://jobs.lever.co/example/lv-2002",
+      "applyUrl": "https://jobs.lever.co/example/lv-2002/apply",
+      "descriptionPlain": "Remote sales."
+    }
+  ],
+  "json_ld": {
+    "3001": {
+      "@context": "https://schema.org",
+      "@type": "JobPosting",
+      "title": "バックエンドエンジニア",
+      "description": "<p>API開発を担当します。</p>",
+      "hiringOrganization": {"@type": "Organization", "name": "株式会社サンプル"},
+      "employmentType": "FULL_TIME",
+      "jobLocation": [{"@type": "Place", "address": {
+        "@type": "PostalAddress", "addressRegion": "東京都", "addressLocality": "品川区",
+        "addressCountry": "JP"}}],
+      "baseSalary": {"@type": "MonetaryAmount", "currency": "JPY",
+        "value": {"@type": "QuantitativeValue", "minValue": 7000000, "maxValue": 10000000,
+                  "unitText": "YEAR"}},
+      "validThrough": "2099-12-31"
+    },
+    "3002": {
+      "@context": "https://schema.org",
+      "@graph": [{"@type": "Organization", "name": "Example"}, {
+        "@type": "JobPosting",
+        "title": "カスタマーサポート",
+        "description": "時給1,400円",
+        "employmentType": ["PART_TIME"],
+        "jobLocation": {"@type": "Place", "address": {
+          "@type": "PostalAddress", "addressRegion": "大阪府", "addressLocality": "大阪市"}}
+      }]
+    }
+  }
+}

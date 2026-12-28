@@ -98,3 +98,7 @@ Never drop or break sibling tables (`events`, `saved_routes`, DropWallet tables)
 ## Docs
 
 Planning/design drafts (Korean) live under `docs/`. English agent rules: `AGENTS.md`, `.cursor/rules/grantdeck-standards.mdc`.
+
+- **DropWallet / hub handoff white paper:** [`docs/07_GrantDeck_Japan_completion_whitepaper_for_DropWallet.md`](docs/07_GrantDeck_Japan_completion_whitepaper_for_DropWallet.md) — completion status, shared Supabase guards, UI/UX lessons.
+- **Jobs pipeline:** [`docs/09_grantdeckjapan_update for cursor.md`](docs/09_grantdeckjapan_update%20for%20cursor.md) and [`bots/jobs-bot/`](bots/jobs-bot/README.md) — low-rate ATS and JSON-LD job collection.
+- **Universal app development standard:** [`docs/08_Universal_App_Development_Standard.md`](docs/08_Universal_App_Development_Standard.md) — GrantDeck analysis + reusable contracts for the next app.

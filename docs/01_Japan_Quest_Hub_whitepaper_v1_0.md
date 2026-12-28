@@ -2,7 +2,11 @@
 > **Subtitle:** Zero-Cost 일본 멀티소스 데이터 파이프라인과 촉각적 모션 UX를 결합한 차세대 멀티 앱 생태계 구축 전략  
 > **Ecosystem Apps:** `Pick-N-Go Tokyo` · `Weekend Quest!` · `GrantDeck Japan` · `DropWallet Japan`  
 > **Architecture:** Single Shared Supabase Hub (PostgreSQL + PostGIS + `pg_cron` + SSO) + Serverless Crawlers (GitHub Actions) + Next.js / Flutter PWA (Vercel)  
-> **Document Date:** 2026-12-15
+> **Document Date:** 2026-12-15  
+>
+> **▶ DropWallet 착수 시 필수 후속 문서:**  
+> [`docs/07_GrantDeck_Japan_completion_whitepaper_for_DropWallet.md`](./07_GrantDeck_Japan_completion_whitepaper_for_DropWallet.md)  
+> — GrantDeck 개발 완료 현황 · 공유 Hub 가드 · UI/UX 시행착오 방지 체크리스트 (2026-12-18)
 
 ---
 

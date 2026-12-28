@@ -1,0 +1,4 @@
+[
+  {"company_name": "ラクスル", "source_type": "json_ld", "target_identifier": "https://hrmos.co/pages/raksul/jobs", "assume_japan": true},
+  {"company_name": "HERP", "source_type": "json_ld", "target_identifier": "https://herp.careers/v1/herpinc", "assume_japan": true}
+]

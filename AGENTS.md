@@ -1,13 +1,13 @@
 # GrantDeck Japan — Agent Memory
 
-Commercial PWA for Japanese subsidies (`補助金`), grants (`助成金`), contests, and Tokyo municipal programs.
+Nonprofit PWA for Japanese subsidies (`補助金`), grants (`助成金`), contests, and Tokyo municipal programs.
 Stack: Next.js (App Router, TypeScript), Tailwind CSS, Framer Motion, Zustand, Lucide, Supabase (shared), Vercel, Serwist PWA.
 
 ## Non-negotiable rules
 
 1. **Shared Supabase Hub ("Japan Quest Hub")** — one PostgreSQL project with Pick-N-Go Tokyo and DropWallet Japan.
    - Shared (read carefully; never drop/break): `tokyo_areas`, `app_users` (SSO, `xp_total`, `level`, `badges`, `profile_traits`, 72h guest), `crawl_sources` (`'grantdeck' = ANY(target_apps)`), `crawl_logs` (`target_app = 'grantdeck'`), `unsplash_photo_cache`, RPC `award_user_xp`.
-   - GrantDeck-owned only: `grants`, `grant_revisions`, `user_grant_passports`, `user_my_info_vault` (`app_name = 'grantdeck'`).
+   - GrantDeck-owned only: `grants`, `grant_revisions`, `user_grant_passports`, `user_my_info_vault` (`app_name = 'grantdeck'`), `job_crawl_sources`, `jobs`, `job_crawl_logs`.
    - Never touch: `events`, `saved_routes`, `drops`, `drop_user_reports`, `user_drop_passports`.
 
 2. **100% English codebase** — filenames, folders, code, types, SQL identifiers, comments, commits. Non-English drafts live in `docs/` or `src/legacy_non_english/`.
@@ -18,6 +18,8 @@ Stack: Next.js (App Router, TypeScript), Tailwind CSS, Framer Motion, Zustand, L
 
 5. **Unsplash only** — no Pexels. Serve via `unsplash_photo_cache` + `images.unsplash.com` hotlinks with photographer attribution + UTM. Hard ≤45 API calls / rolling hour.
 6. **Polite collection** — never hammer official sites or Gemini/Unsplash. Honor J-Grants ≤10 req/s as a universal ceiling; operate far slower (≥60s between any official requests + same-host jitter). On failure ≤6 retries / UTC day ≥1h apart. Goal is a 30-day corpus for analysis, not realtime freshness.
+   - Nonprofit policy: minimize burden on every data source and favor long-term sustainable collection over freshness or volume. Enforce limits in code.
+   - Jobs pipeline (`bots/jobs-bot/`): see `docs/09_grantdeckjapan_update for cursor.md`. Fail-closed robots, ≥60s + jitter, ≥24h per source, capped daily requests, redirect-only apply links.
 
 7. **HUD / access**
    - S00 Intro: sound default OFF; bottom-right `"Skip"` always English; no Logout.
