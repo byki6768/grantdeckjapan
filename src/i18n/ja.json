@@ -46,7 +46,9 @@
     "errorPassword": "パスワードは6文字以上必要です。",
     "errorNickname": "ニックネームは2文字以上必要です。",
     "welcomeBack": "ようこそ",
-    "guestReady": "ゲストセッション準備完了（72時間）"
+    "guestReady": "ゲストセッション準備完了（72時間）",
+    "activeGuest": "現在ゲストとしてログイン中です",
+    "keepGuest": "このゲストのまま続ける"
   },
   "lobby": {
     "title": "カードウォレット",

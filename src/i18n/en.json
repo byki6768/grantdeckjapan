@@ -46,7 +46,9 @@
     "errorPassword": "Password must be at least 6 characters.",
     "errorNickname": "Enter a nickname (2+ characters).",
     "welcomeBack": "Welcome back",
-    "guestReady": "Guest session ready (72h)"
+    "guestReady": "Guest session ready (72h)",
+    "activeGuest": "You are currently signed in as a guest",
+    "keepGuest": "Stay signed in as this guest"
   },
   "lobby": {
     "title": "Card Wallet",

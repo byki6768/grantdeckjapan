@@ -12,8 +12,9 @@ import {
   mockOrSupabasePasswordSignIn,
   mockOrSupabaseSignUp,
 } from "@/lib/auth/mockAuth";
-import { isAuthenticated } from "@/lib/session/persist";
-import { useAppStore } from "@/store/useAppStore";
+import { createSessionId } from "@/lib/session/id";
+import { isAuthenticated, takePendingOAuth } from "@/lib/session/persist";
+import { rememberOAuthRedirect, useAppStore } from "@/store/useAppStore";
 
 type Mode = "login" | "signup";
 
@@ -32,10 +33,12 @@ export function AuthScreens({ mode }: { mode: Mode }) {
   const setScreen = useAppStore((s) => s.setScreen);
   const setUser = useAppStore((s) => s.setUser);
   const showToast = useAppStore((s) => s.showToast);
+  const user = useAppStore((s) => s.user);
+  const guestNickname = user.authKind === "guest" ? user.nickname : null;
 
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
-  const [nickname, setNickname] = useState("");
+  const [nickname, setNickname] = useState(guestNickname ?? "");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [shakeKey, setShakeKey] = useState(0);
@@ -62,9 +65,13 @@ export function AuthScreens({ mode }: { mode: Mode }) {
     return true;
   };
 
-  const completeMember = (userId: string) => {
+  const completeMember = (userId: string, savedNickname?: string | null) => {
     const fullId = identifier.trim();
-    const nick = nickname.trim() || identifier.split("@")[0] || "Founder";
+    const nick =
+      (mode === "signup" ? nickname.trim() : savedNickname) ||
+      guestNickname ||
+      fullId.split("@")[0] ||
+      "Founder";
     setUser({
       id: userId,
       authKind: "member",
@@ -96,9 +103,14 @@ export function AuthScreens({ mode }: { mode: Mode }) {
       const result =
         mode === "login"
           ? await mockOrSupabasePasswordSignIn(identifier, password)
-          : await mockOrSupabaseSignUp(identifier, password);
+          : await mockOrSupabaseSignUp(identifier, password, nickname.trim());
 
-      completeMember(result.userId);
+      completeMember(
+        result.userId,
+        "nickname" in result && typeof result.nickname === "string"
+          ? result.nickname
+          : null,
+      );
     } finally {
       setBusy(false);
     }
@@ -107,16 +119,17 @@ export function AuthScreens({ mode }: { mode: Mode }) {
   const onGoogle = async () => {
     setBusy(true);
     try {
-      const result = await mockOrSupabaseGoogle();
+      const result = await mockOrSupabaseGoogle(rememberOAuthRedirect);
       if (result.mode === "oauth-redirect") return;
+      takePendingOAuth();
       const userId =
         "userId" in result && result.userId
           ? result.userId
-          : crypto.randomUUID();
+          : createSessionId();
       setUser({
         id: userId,
         authKind: "member",
-        nickname: "Google User",
+        nickname: guestNickname || "Google User",
         loginIdMasked: "google***",
         loginIdFull: "google-user@example.com",
       });
@@ -243,14 +256,34 @@ export function AuthScreens({ mode }: { mode: Mode }) {
         {t("auth.continueGoogle")}
       </button>
 
-      <button
-        type="button"
-        className="mt-3 min-h-11 w-full text-sm font-semibold text-[var(--trust-emerald)]"
-        data-testid="auth-guest-link"
-        onClick={() => setScreen("guestGate")}
-      >
-        {t("auth.guest")}
-      </button>
+      {guestNickname ? (
+        <div
+          className="mt-4 rounded-2xl bg-[var(--canvas)] p-3 text-center"
+          data-testid="auth-active-guest"
+        >
+          <p className="text-xs text-[var(--muted-ink)]">{t("auth.activeGuest")}</p>
+          <p className="mt-1 truncate text-sm font-semibold text-[var(--primary-ink)]">
+            {guestNickname}
+          </p>
+          <button
+            type="button"
+            className="mt-2 min-h-11 w-full rounded-full bg-white text-sm font-semibold text-[var(--trust-emerald)]"
+            data-testid="auth-keep-guest"
+            onClick={resumeQuestOrLobby}
+          >
+            {t("auth.keepGuest")}
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          className="mt-3 min-h-11 w-full text-sm font-semibold text-[var(--trust-emerald)]"
+          data-testid="auth-guest-link"
+          onClick={() => setScreen("guestGate")}
+        >
+          {t("auth.guest")}
+        </button>
+      )}
     </section>
   );
 }
@@ -277,12 +310,13 @@ export function GuestGateScreen() {
       setShakeKey((v) => v + 1);
       return;
     }
-    const guestId = crypto.randomUUID();
+    const guestId = createSessionId();
     setUser({
       id: guestId,
       authKind: "guest",
       nickname: nickname.trim(),
-      loginIdMasked: "guest***",
+      loginIdMasked: `guest-${guestId.slice(0, 4)}***`,
+      loginIdFull: `guest:${guestId}`,
     });
     void fetch("/api/auth/sync-profile", {
       method: "POST",

@@ -3,6 +3,7 @@
 import { useLayoutEffect } from "react";
 import {
   bindSessionPersistence,
+  completeOAuthRedirect,
   hydrateAppSession,
   hydrateProfileTraits,
 } from "@/store/useAppStore";
@@ -15,7 +16,9 @@ export function SessionBootstrap() {
   useLayoutEffect(() => {
     hydrateProfileTraits();
     hydrateAppSession();
-    return bindSessionPersistence();
+    const unbind = bindSessionPersistence();
+    void completeOAuthRedirect();
+    return unbind;
   }, []);
 
   return null;

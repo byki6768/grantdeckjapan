@@ -67,8 +67,13 @@ test.describe("Step 2C smoke", () => {
     await openFloatingMenu(page);
     await clickMenuItem(page, "floating-menu-myInfo");
     await expect(page.getByTestId("member-lock-modal")).toBeVisible();
-    await page.getByRole("button", { name: /閉じる|Close|닫기/ }).click();
+    await page
+      .getByTestId("member-lock-modal")
+      .getByRole("button", { name: /閉じる|Close|닫기/ })
+      .click();
 
+    await page.getByTestId("logout-button").click();
+    await page.getByTestId("logout-confirm").click();
     await page.goto("/");
     await page.getByTestId("intro-skip").click({ force: true });
     await page.getByTestId("wallet-card-startup").click({ force: true });

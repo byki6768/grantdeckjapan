@@ -5,6 +5,7 @@ import { LogOut } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/hooks/useI18n";
 import { paperSpring } from "@/lib/motion/presets";
+import { isAuthenticated, sessionDisplayName } from "@/lib/session/persist";
 import { useAppStore } from "@/store/useAppStore";
 
 /** Show the *next* language to switch into (ja→En, en→Ko, ko→Ja). */
@@ -15,7 +16,9 @@ export function TopHud() {
   const screen = useAppStore((s) => s.screen);
   const xp = useAppStore((s) => s.xp);
   const level = useAppStore((s) => s.level);
-  const nickname = useAppStore((s) => s.user.nickname);
+  const nickname = useAppStore((s) =>
+    isAuthenticated(s.user.authKind) ? sessionDisplayName(s.user) : null,
+  );
   const savedGrants = useAppStore((s) => s.savedGrants);
   const setLogoutOpen = useAppStore((s) => s.setLogoutOpen);
   const [displayXp, setDisplayXp] = useState(xp);

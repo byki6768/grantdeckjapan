@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useI18n } from "@/hooks/useI18n";
+import { isAuthenticated } from "@/lib/session/persist";
 import { useAppStore } from "@/store/useAppStore";
 
 export function MyPageScreen() {
@@ -14,6 +15,14 @@ export function MyPageScreen() {
   const [unmasked, setUnmasked] = useState(false);
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const setScreen = useAppStore((s) => s.setScreen);
+  const signedIn = isAuthenticated(user.authKind);
+
+  useEffect(() => {
+    if (!signedIn) setScreen("guestGate");
+  }, [signedIn, setScreen]);
+
+  if (!signedIn) return null;
 
   return (
     <section

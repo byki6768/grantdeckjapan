@@ -5,14 +5,26 @@ import type { PrefectureCode } from "@/lib/areas/types";
 import type { DeadlineFilter, MockGrant } from "@/lib/grants/mockGrants";
 import {
   DEFAULT_CARD_ORDER,
+  getWalletCard,
   sanitizeCardOrder,
   type WalletCardId,
 } from "@/lib/lobby/walletCards";
 import {
+  hasOAuthCallbackParams,
+  maskLoginId,
+  nicknameFromAuthUser,
+  readOAuthUser,
+  signOutAuthProvider,
+} from "@/lib/auth/mockAuth";
+import { createSessionId } from "@/lib/session/id";
+import {
   clearPersistedSession,
   isAuthenticated,
   loadPersistedSession,
+  savePendingOAuth,
   savePersistedSession,
+  sessionDisplayName,
+  takePendingOAuth,
   type PersistedSession,
 } from "@/lib/session/persist";
 
@@ -254,6 +266,9 @@ function snapshotSession(state: AppState): PersistedSession {
   };
 }
 
+/** Bumped on logout so an in-flight OAuth restore cannot sign the user back in. */
+let sessionEpoch = 0;
+
 export const useAppStore = create<AppState>((set, get) => ({
   lang: "ja",
   layoutMode: "auto",
@@ -298,13 +313,19 @@ export const useAppStore = create<AppState>((set, get) => ({
   setScreen: (screen) => set({ screen }),
   setSoundEnabled: (soundEnabled) => set({ soundEnabled }),
 
-  setUser: (partial) =>
-    set((state) => ({
-      user: { ...state.user, ...partial },
-    })),
+  setUser: (partial) => {
+    const user = { ...get().user, ...partial };
+    if (isAuthenticated(user.authKind)) {
+      user.nickname = sessionDisplayName(user) ?? "Founder";
+    }
+    set({ user });
+    if (isAuthenticated(user.authKind)) savePersistedSession(snapshotSession(get()));
+  },
 
   clearSession: () => {
+    sessionEpoch += 1;
     clearPersistedSession();
+    void signOutAuthProvider();
     set({
       user: initialUser,
       xp: 0,
@@ -445,7 +466,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     set((state) => ({
       explorationHistory: [
         {
-          id: crypto.randomUUID(),
+          id: createSessionId(),
           at: new Date().toISOString(),
           ...item,
         },
@@ -477,18 +498,19 @@ export function hydrateProfileTraits() {
 export function hydrateAppSession(): boolean {
   const data = loadPersistedSession();
   if (!data || !isAuthenticated(data.user.authKind)) return false;
+  const current = useAppStore.getState();
   useAppStore.setState({
-    user: data.user,
-    xp: data.xp,
-    level: data.level,
-    badges: data.badges,
-    savedGrants: data.savedGrants,
-    passportEntries: data.passportEntries,
-    explorationHistory: data.explorationHistory,
-    vault: data.vault,
-    alarmPrefs: data.alarmPrefs,
-    lang: data.lang,
-    cardOrder: data.cardOrder.length
+    user: { ...initialUser, ...data.user },
+    xp: data.xp ?? 0,
+    level: data.level ?? 1,
+    badges: data.badges ?? [],
+    savedGrants: data.savedGrants ?? [],
+    passportEntries: data.passportEntries ?? [],
+    explorationHistory: data.explorationHistory ?? initialExploration,
+    vault: { ...initialVault, ...data.vault },
+    alarmPrefs: { ...current.alarmPrefs, ...data.alarmPrefs },
+    lang: LANG_CYCLE.includes(data.lang) ? data.lang : current.lang,
+    cardOrder: data.cardOrder?.length
       ? sanitizeCardOrder(data.cardOrder)
       : [...DEFAULT_CARD_ORDER],
     screen: "lobby",
@@ -503,8 +525,82 @@ export function hydrateAppSession(): boolean {
 
 /** Keep nickname / XP / passport / exploration logs alive until logout or tab close. */
 export function bindSessionPersistence(): () => void {
-  return useAppStore.subscribe((state) => {
+  const persist = (state: AppState) => {
     if (!isAuthenticated(state.user.authKind)) return;
     savePersistedSession(snapshotSession(state));
+  };
+  const flush = () => persist(useAppStore.getState());
+  const unsubscribe = useAppStore.subscribe(persist);
+  window.addEventListener("pagehide", flush);
+  return () => {
+    unsubscribe();
+    window.removeEventListener("pagehide", flush);
+  };
+}
+
+export function rememberOAuthRedirect() {
+  const { lang, selectedCategory } = useAppStore.getState();
+  savePendingOAuth({ lang, selectedCategory });
+}
+
+let oauthRestore: Promise<void> | null = null;
+
+/** Turn a returning Google OAuth redirect into the app's member session. */
+export function completeOAuthRedirect(): Promise<void> {
+  if (oauthRestore) return oauthRestore;
+  const pending = takePendingOAuth();
+  if (!pending && !hasOAuthCallbackParams()) return Promise.resolve();
+
+  const epoch = sessionEpoch;
+  const startUserId = useAppStore.getState().user.id;
+  const category =
+    pending?.selectedCategory && getWalletCard(pending.selectedCategory)
+      ? pending.selectedCategory
+      : null;
+  if (pending && LANG_CYCLE.includes(pending.lang)) {
+    useAppStore.setState({ lang: pending.lang });
+  }
+
+  oauthRestore = readOAuthUser().then((authUser) => {
+    const state = useAppStore.getState();
+    if (epoch !== sessionEpoch || state.user.id !== startUserId) return;
+    if (!authUser) {
+      if (!isAuthenticated(state.user.authKind)) {
+        useAppStore.setState({ selectedCategory: category, screen: "login" });
+      }
+      return;
+    }
+
+    const loginId = authUser.email ?? authUser.phone ?? authUser.id;
+    const nickname =
+      nicknameFromAuthUser(authUser) ||
+      (state.user.authKind === "guest" ? state.user.nickname : null) ||
+      loginId.split("@")[0] ||
+      "Founder";
+    state.setUser({
+      id: authUser.id,
+      authKind: "member",
+      nickname,
+      loginIdMasked: maskLoginId(loginId),
+      loginIdFull: loginId,
+    });
+    useAppStore.setState({
+      selectedCategory: category,
+      aiQuestIntent: null,
+      screen: category ? "eligibilityFlip" : "lobby",
+    });
+    void fetch("/api/auth/sync-profile", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        userId: authUser.id,
+        nickname: nickname.slice(0, 64),
+        identifier: loginId,
+        isGuest: false,
+      }),
+    }).catch(() => {
+      /* local session already set */
+    });
   });
+  return oauthRestore;
 }

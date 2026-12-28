@@ -25,6 +25,7 @@ import { useCardOrder } from "@/hooks/useCardOrder";
 import { useI18n } from "@/hooks/useI18n";
 import { layoutModesForViewport } from "@/hooks/useResolvedLayoutMode";
 import { paperSpring } from "@/lib/motion/presets";
+import { isAuthenticated } from "@/lib/session/persist";
 import { useAppStore, type ScreenId } from "@/store/useAppStore";
 
 const DRAG_THRESHOLD = 8;
@@ -285,7 +286,7 @@ export function FloatingMenu() {
       key: "myPage",
       label: t("nav.myPage"),
       icon: <UserRound size={16} aria-hidden className="pointer-events-none" />,
-      onClick: () => go("myPage"),
+      onClick: () => go(isAuthenticated(user.authKind) ? "myPage" : "guestGate"),
     },
     {
       key: "status",
